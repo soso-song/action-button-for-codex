@@ -544,6 +544,11 @@ def check(_):
             line(True, "Chat: " + " ".join((chat.get("name") or chat.get("preview") or "Untitled").split())[:60])
         except Problem:
             line(False, "Chat", "It may be archived or deleted. Run: python3 action_button.py chat")
+        try:
+            server.call("thread/turns/list", {"threadId": setup["chat"], "limit": 1, "itemsView": "summary"})
+            line(True, "Answers can be read")
+        except Problem:
+            line(False, "Answers", "Codex may have changed. Look for a newer version of this project.")
     line(listening(setup["port"]), "Listener on port %d" % setup["port"], "Run: python3 action_button.py install")
     count = len((ROOT / "phones").read_text().split("\n")) - 1
     line(count > 0, "Phones connected: %d" % count, "Run: python3 action_button.py phone")

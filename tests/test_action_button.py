@@ -33,6 +33,7 @@ FAKE = r'''#!/usr/bin/env python3
 import json, os, sys, time
 path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "codex.json")
 def load(): return json.load(open(path))
+if "--version" in sys.argv or "--help" in sys.argv: print("codex-cli test"); sys.exit()
 if sys.argv[1] == "queue":
     data = load()
     if data.get("refuse"): sys.exit("error: " + data["refuse"])
@@ -43,12 +44,15 @@ for line in sys.stdin:
     call = json.loads(line)
     if "id" not in call: continue
     method, data = call["method"], load()
+    if method == data.get("broken"):
+        print(json.dumps({"id": call["id"], "error": {"message": "unknown method"}}), flush=True); continue
     if method == "thread/turns/list":
         start = int(call["params"].get("cursor") or 0); size = call["params"]["limit"]
         rows = data["turns"][::-1]
         more = str(start + size) if start + size < len(rows) else None
         result = {"data": rows[start:start + size], "nextCursor": more}
     elif method == "thread/list": result = {"data": data["chats"], "nextCursor": None}
+    elif method == "thread/read": result = {"thread": data["chats"][0]}
     else: result = {}
     print(json.dumps({"id": call["id"], "result": result}), flush=True)
 '''
@@ -110,6 +114,24 @@ class Asking(Case):
         self.codex(refuse="no such session")
         with self.assertRaisesRegex(app.Problem, "no such session"):
             app.ask("hello")
+
+
+class Checking(Case):
+    def report(self):
+        (self.root / "phones").touch()
+        with contextlib.redirect_stdout(io.StringIO()) as said, self.assertRaises(SystemExit):
+            app.check(None)  # nothing listens on the test port, so it always finds something to fix
+        return said.getvalue()
+
+    def test_it_notices_when_answers_can_no_longer_be_read(self):
+        self.assertIn("ok    Answers can be read", self.report())
+        self.codex(broken="thread/turns/list")
+        self.assertIn("FIX   Answers", self.report())
+
+    def test_it_notices_when_the_chat_is_gone(self):
+        self.assertIn("ok    Chat: Daily", self.report())
+        self.codex(broken="thread/read")
+        self.assertIn("FIX   Chat", self.report())
 
 
 class Answers(Case):
