@@ -1,10 +1,10 @@
 import AVFoundation
-import Photos
 import SwiftUI
 
+/// The app's own screen: the Ask button, and what is left to set up.
 struct HomeView: View {
     static let usedKey = "shortcutUsed"
-    @ObservedObject var model: VoiceModel
+    @ObservedObject var model: Asker
     @AppStorage(HomeView.usedKey) private var used = false
     @State private var microphone = AVAudioApplication.shared.recordPermission
     @State private var settings = false
@@ -63,11 +63,11 @@ struct HomeView: View {
                 .frame(height: 230).animation(.easeOut(duration: 0.15), value: model.level)
             }
             .buttonStyle(.plain).accessibilityLabel(title)
-            .disabled(model.starting || model.waiting || model.turn?.fromShortcut == true)
+            .disabled(model.starting || model.waiting || model.question?.fromShortcut == true)
             Text(title).font(.title2.bold())
             Text(model.message ?? model.connection ?? detail).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
-            if model.busy, let turn = model.turn, !turn.fromShortcut {
-                Button("Cancel", role: .cancel) { model.abandon(turn) }.buttonStyle(.glass)
+            if model.busy, let question = model.question, !question.fromShortcut {
+                Button("Cancel", role: .cancel) { model.abandon(question) }.buttonStyle(.glass)
             }
         }
     }
@@ -79,12 +79,12 @@ struct HomeView: View {
     }
 
     private var detail: String {
-        if model.turn?.fromShortcut == true { return String(localized: "This question came from the Action button. Its answer appears there.") }
+        if model.question?.fromShortcut == true { return String(localized: "This question came from the Action button. Its answer appears there.") }
         return model.chat.map { String(localized: "Questions go to “\($0)”") } ?? ""
     }
 
     private func press() {
-        if model.recording, let turn = model.turn { return model.finish(turn.id, send: true) }
+        if model.recording, let question = model.question { return model.finish(question.id, send: true) }
         Task { do { try await model.start() } catch { model.message = Trouble.text(for: error) } }
     }
 
@@ -132,77 +132,6 @@ private struct Step<Action: View>: View {
             Spacer(minLength: 0)
             if !done { action.buttonStyle(.bordered).controlSize(.small).buttonBorderShape(.capsule) }
         }
-    }
-}
-
-struct SettingsView: View {
-    @ObservedObject var model: VoiceModel
-    @ObservedObject private var place = PlaceFinder.shared
-    @AppStorage(PictureCollector.photosKey) private var photos = false
-    @AppStorage(PictureCollector.screensKey) private var screens = false
-    @AppStorage(PlaceFinder.key) private var sharesPlace = false
-    @State private var library = PHPhotoLibrary.authorizationStatus(for: .readWrite)
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    LabeledContent("Chat", value: model.chat ?? "–")
-                    if let connection = model.connection { Text(connection).foregroundStyle(.secondary) }
-                    Button("Check the connection") { Task { await model.check() } }
-                } header: {
-                    Text("Your Mac")
-                } footer: {
-                    Text("To use another chat, run ./setup mac --chat on your Mac.")
-                }
-                Section {
-                    Toggle("Screenshots from the last 2 minutes", isOn: $screens)
-                    Toggle("Photos from the last 2 minutes", isOn: $photos)
-                    Toggle("Where you are", isOn: $sharesPlace)
-                    if ((photos || screens) && ![.authorized, .notDetermined].contains(library)) || (sharesPlace && place.status == .denied) {
-                        Link("Allow access in Settings", destination: URL(string: UIApplication.openSettingsURLString)!)
-                    }
-                } header: {
-                    Text("Send along with a question")
-                } footer: {
-                    Text("All of this is optional. Pictures stay on your Mac for 30 minutes, and Codex opens them only when a question needs them. What it opens goes to OpenAI, like the question itself.")
-                }
-                Section {
-                    if let file = Bundle.main.urls(forResourcesWithExtension: "shortcut", subdirectory: "Generated")?.first {
-                        ShareLink("Add the shortcut again", item: file)
-                    }
-                }
-            }
-            .navigationTitle("Settings").navigationBarTitleDisplayMode(.inline)
-            .toolbar { Button("Done") { dismiss() } }
-        }
-        .tint(.brand)
-        .onChange(of: photos) { _, on in if on { askForPhotos() } }
-        .onChange(of: screens) { _, on in if on { askForPhotos() } }
-        .onChange(of: sharesPlace) { _, on in if on { place.askPermission() } }
-    }
-
-    private func askForPhotos() {
-        Task { library = await PHPhotoLibrary.requestAuthorization(for: .readWrite) }
-    }
-}
-
-private struct AnswerPage: View {
-    let answer: Answer
-    @Environment(\.dismiss) private var dismiss
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                AnswerBody(answer.text, inApp: true).textSelection(.enabled).padding(20)
-            }
-            .navigationTitle("Answer").navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) { ShareLink(item: answer.text) }
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
-            }
-        }
-        .tint(.brand)
     }
 }
 

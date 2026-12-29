@@ -1,7 +1,7 @@
 import Foundation
 
 /// One question, from the first recorded second to its answer.
-@MainActor final class Turn {
+@MainActor final class Question {
     enum Outcome: Equatable {
         case answer(String), problem(String), nothing
         /// What the person should read, if anything.

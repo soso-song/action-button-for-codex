@@ -81,7 +81,7 @@ class Codex:
     # Chats --------------------------------------------------------------------
 
     def chats(self, limit=20):
-        rows = self.call("thread/list", limit=limit, sortDirection="desc")["data"]
+        rows = self.call("thread/list", limit=limit, sortKey="recency_at", sortDirection="desc")["data"]
         return [(row["id"], title(row)) for row in rows]
 
     def named(self, chat):

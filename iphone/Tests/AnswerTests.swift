@@ -1,5 +1,3 @@
-import CoreLocation
-import Link
 import SwiftUI
 import XCTest
 @testable import ActionButton
@@ -28,7 +26,7 @@ final class AnswerTests: XCTestCase {
 
     func testMarkdownIsShownAndNeverSwallowed() {
         XCTAssertEqual(String(AnswerBody.formatted("**Yes**\nsecond line").characters), "Yes\nsecond line")
-        XCTAssertEqual(String(AnswerNight.tree(tree).characters), tree)
+        XCTAssertEqual(String(AnswerColors.tree(tree).characters), tree)
         XCTAssertFalse(AnswerBody.formatted("[]()").characters.isEmpty)
     }
 
@@ -55,78 +53,5 @@ final class AnswerTests: XCTestCase {
                 }
             }
         }
-    }
-}
-
-final class PictureAndPlaceTests: XCTestCase {
-    @MainActor func testPicturesAreMadeSmallEnough() throws {
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
-        let big = UIGraphicsImageRenderer(size: CGSize(width: 3000, height: 1500), format: format).image { canvas in
-            for x in stride(from: 0, to: 3000, by: 10) {
-                UIColor(hue: CGFloat(x) / 3000, saturation: 1, brightness: 1, alpha: 1).setFill()
-                canvas.fill(CGRect(x: x, y: 0, width: 10, height: 1500))
-            }
-        }
-        let data = try XCTUnwrap(Picture.jpeg(big, limit: 100_000))
-        XCTAssertLessThanOrEqual(data.count, 100_000)
-        XCTAssertEqual([UInt8](data.prefix(3)), [0xFF, 0xD8, 0xFF])
-    }
-
-    func testOnlyTheTwoMinutesBeforeTheQuestionCount() {
-        let asked = Date()
-        XCTAssertTrue(RecentPictures.fits(asked.addingTimeInterval(-119), asked: asked))
-        XCTAssertFalse(RecentPictures.fits(asked.addingTimeInterval(-121), asked: asked))
-        XCTAssertFalse(RecentPictures.fits(asked.addingTimeInterval(1), asked: asked))
-    }
-
-    @MainActor func testNothingIsCollectedUntilItIsTurnedOn() {
-        let collector = PictureCollector(store: UserDefaults(suiteName: UUID().uuidString)!)
-        collector.start(asked: Date())
-        XCTAssertEqual(collector.finish(send: true), [])
-        XCTAssertNil(PlaceFinder.shared.finish(send: true))
-    }
-
-    @MainActor func testAPictureCountsAsSentOnlyOnceTheMacHasIt() async {
-        for reachable in [false, true] {
-            let store = UserDefaults(suiteName: UUID().uuidString)!
-            let model = VoiceModel(store: store, pause: .milliseconds(10), giveUp: .milliseconds(50)) { call in
-                guard reachable else { throw LinkError.unreachable }
-                return Reply(state: "complete", id: call.id, answer: "Yes")
-            }
-            let collector = PictureCollector(store: store)
-            collector.add(.init(id: "screenshot", date: Date(), picture: .init(screen: true, bytes: Data([1]))))
-            model.collector = collector
-            let turn = Turn(id: "q", fromShortcut: true)
-            model.begin(turn)
-            model.submit(turn, .submit("q", audio: Data([1]), place: nil, pictures: collector.finish(send: true)))
-            await turn.waitForEnd()
-            XCTAssertEqual(store.dictionary(forKey: PictureCollector.sentKey)?["screenshot"] != nil, reachable)
-        }
-    }
-
-    func testOnlyAFreshPlaceCounts() {
-        func fix(_ age: TimeInterval, accuracy: Double = 12) -> CLLocation {
-            CLLocation(coordinate: .init(latitude: 48.858372, longitude: 2.294481), altitude: 0,
-                       horizontalAccuracy: accuracy, verticalAccuracy: 1, timestamp: Date().addingTimeInterval(-age))
-        }
-        XCTAssertEqual(Place(fix(1))?.latitude, 48.85837)
-        XCTAssertNil(Place(fix(30)))
-        XCTAssertNil(Place(fix(1, accuracy: -1)))
-        XCTAssertNil(Place(fix(1, accuracy: 9000)))
-    }
-
-    /// The names mac/service.py and mac/extras.py expect.
-    func testWhatIsSent() throws {
-        func json(_ call: Request) throws -> [String: Any] {
-            try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(call)) as? [String: Any])
-        }
-        let full = try json(.submit("q", audio: Data([1, 2]), place: nil, pictures: [Picture(screen: true, bytes: Data([1]))]))
-        XCTAssertEqual(Set(full.keys), ["action", "id", "audioBytes", "pictures"])
-        XCTAssertEqual(full["audioBytes"] as? Int, 2)
-        let picture = (full["pictures"] as? [[String: Any]])?.first
-        XCTAssertEqual(picture?["screen"] as? Bool, true)
-        XCTAssertEqual(picture?["bytes"] as? String, "AQ==")
-        XCTAssertEqual(Set(try json(.submit("q", audio: Data(), place: nil, pictures: [])).keys), ["action", "id", "audioBytes"])
     }
 }

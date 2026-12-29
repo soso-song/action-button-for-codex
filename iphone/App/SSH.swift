@@ -4,7 +4,7 @@ import NIOCore
 import NIOPosix
 @preconcurrency import NIOSSH
 
-public enum LinkError: Error {
+enum LinkError: Error {
     /// Nothing was sent.
     case unreachable, wrongMac, notPaired
     /// The call may have reached the Mac.
@@ -15,32 +15,32 @@ public enum LinkError: Error {
 ///
 /// It talks only to the Mac whose host key it was built with, and signs in with the
 /// iPhone's own key. It never repeats a call that may have arrived. The caller decides that.
-public struct MacLink: Sendable {
+struct MacLink: Sendable {
     private static let group = MultiThreadedEventLoopGroup(numberOfThreads: 2)
     let hosts: [String]
     let port: Int
     let user: String
     let hostKey: String
 
-    public init(hosts: [String], port: Int, user: String, hostKey: String) {
+    init(hosts: [String], port: Int, user: String, hostKey: String) {
         self.hosts = hosts
         self.port = port
         self.user = user
         self.hostKey = hostKey
     }
 
-    public static func publicKey(of key: Curve25519.Signing.PrivateKey) -> String {
+    static func publicKey(of key: Curve25519.Signing.PrivateKey) -> String {
         String(openSSHPublicKey: NIOSSHPrivateKey(ed25519Key: key).publicKey)
     }
 
     /// Sends `header` and then `body`, and returns everything the Mac prints.
-    public func exchange(_ header: Data, body: Data?, key: Curve25519.Signing.PrivateKey, patience: Int64) async throws -> Data {
+    func exchange(_ header: Data, body: Data?, key: Curve25519.Signing.PrivateKey, patience: Int64) async throws -> Data {
         for (index, host) in hosts.enumerated() {
             try Task.checkCancellation()
             let loop = Self.group.next()  // the other thread, because looking up one name holds up the next
             let last = index + 1 == hosts.count
             let login = try Login(hostKey: hostKey, user: user, key: key)
-            let reply = Reply(loop)
+            let reply = FirstReply(loop)
             let bootstrap = ClientBootstrap(group: loop)
                 // Move on quickly while another address is left to try.
                 .connectTimeout(.seconds(last ? 6 : 2))
@@ -117,8 +117,8 @@ private final class Login: NIOSSHClientUserAuthenticationDelegate, NIOSSHClientS
     }
 }
 
-/// Used only on the connection's event loop, so a late hang-up cannot answer twice.
-private final class Reply: @unchecked Sendable {
+/// Only the first result counts, so a late hang-up cannot answer twice. Used only on the connection's event loop.
+private final class FirstReply: @unchecked Sendable {
     let promise: EventLoopPromise<Data>
     private var done = false
     init(_ loop: EventLoop) { promise = loop.makePromise(of: Data.self) }
@@ -132,8 +132,8 @@ private final class Reply: @unchecked Sendable {
 
 private final class Failures: ChannelInboundHandler, @unchecked Sendable {
     typealias InboundIn = ByteBuffer
-    private let reply: Reply
-    init(_ reply: Reply) { self.reply = reply }
+    private let reply: FirstReply
+    init(_ reply: FirstReply) { self.reply = reply }
 
     func errorCaught(context: ChannelHandlerContext, error: Error) {
         reply.finish(.failure(error))
@@ -153,11 +153,11 @@ private final class Call: ChannelInboundHandler, @unchecked Sendable {
     private static let limit = 4 * 1024 * 1024
     private let header: Data
     private let body: Data?
-    private let reply: Reply
+    private let reply: FirstReply
     private var received = Data()
     private var status: Int?
 
-    init(_ header: Data, _ body: Data?, _ reply: Reply) {
+    init(_ header: Data, _ body: Data?, _ reply: FirstReply) {
         self.header = header
         self.body = body
         self.reply = reply

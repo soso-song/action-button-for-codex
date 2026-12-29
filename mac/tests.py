@@ -1,4 +1,4 @@
-"""Run with: python3 -m unittest discover tests
+"""Tests for this folder. Run with: python3 mac/tests.py
 
 Everything happens in temporary folders. No test touches your chats, your
 settings, or the network outside this Mac.
@@ -25,12 +25,12 @@ from unittest import mock
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "mac"))
 sys.dont_write_bytecode = True
+import attachments  # noqa: E402
 import codex  # noqa: E402
-import extras  # noqa: E402
-import iphone  # noqa: E402
 import listener  # noqa: E402
 import service  # noqa: E402
 import shortcut  # noqa: E402
+import xcode  # noqa: E402
 
 CHAT = "11111111-2222-4333-8444-555555555555"
 
@@ -49,7 +49,7 @@ for line in sys.stdin:
     if method == data.get("refuses"):
         print(json.dumps({"id": call["id"], "error": {"message": "not today"}}), flush=True); continue
     if method == "initialize": assert params["capabilities"]["experimentalApi"] is True; result = {}
-    elif method == "thread/list": result = {"data": data["chats"]}
+    elif method == "thread/list": assert params["sortKey"] == "recency_at"; result = {"data": data["chats"]}
     elif method == "thread/read": result = {"thread": data["chats"][0]}
     elif method == "model/list": result = {"data": [
         {"model": "new", "displayName": "New", "inputModalities": ["text", "audio"]},
@@ -308,7 +308,7 @@ class Trouble(Case):
             self.assertEqual(db.execute("SELECT count(*) FROM questions").fetchone()[0], 0)
 
 
-class Extras(Case):
+class Attachments(Case):
     def test_pictures_and_place_travel_as_one_line_each(self):
         def b64(data):
             return base64.b64encode(data).decode()
@@ -327,21 +327,21 @@ class Extras(Case):
 
     def test_nonsense_is_dropped_without_losing_the_question(self):
         for junk in (None, "x", [1], [None], [{"bytes": 3}], [{"bytes": "!!"}], [{"bytes": "AAAA"}], [{}]):
-            self.assertIsNone(extras.save(self.home / "files", str(uuid.uuid4()), junk))
+            self.assertIsNone(attachments.save(self.home / "files", str(uuid.uuid4()), junk))
         for junk in (None, [], {"latitude": "1", "longitude": 1, "accuracy": 1}, {"latitude": 91, "longitude": 1, "accuracy": 1},
                      {"latitude": 1, "longitude": 1, "accuracy": True}, {"latitude": 1, "longitude": 1, "accuracy": 9000}):
-            self.assertIsNone(extras.place(junk))
-        self.assertNotIn("near", extras.place({"latitude": 1, "longitude": 1, "accuracy": 101, "address": "Far away"}))
+            self.assertIsNone(attachments.place(junk))
+        self.assertNotIn("near", attachments.place({"latitude": 1, "longitude": 1, "accuracy": 101, "address": "Far away"}))
 
     def test_files_are_deleted_after_half_an_hour(self):
         root = self.home / "files"
         old, new, other = root / str(uuid.uuid4()), root / str(uuid.uuid4()), root / "mine"
         for folder in (old, new, other):
             folder.mkdir(parents=True)
-        past = time.time() - extras.KEEP - 1
+        past = time.time() - attachments.KEEP - 1
         os.utime(old, (past, past))
         os.utime(other, (past, past))
-        extras.tidy(root)
+        attachments.tidy(root)
         self.assertEqual(sorted(root.iterdir()), sorted([new, other]))
 
 
@@ -410,6 +410,7 @@ class Listening(Case):
 
     def test_a_paired_iphone_can_ask_and_nothing_else(self):
         self.assertEqual(json.loads(self.ssh("phone").stdout), {"state": "ready", "message": "Daily"})
+        self.assertEqual([file.name for file in self.home.glob("*-seen")], ["simulator-seen"])  # not a real iPhone
         for words in (("whoami",), ("phone", ";", "id"), ("/bin/sh",), ()):
             refused = self.ssh(*words)
             self.assertNotEqual(refused.returncode, 0)
@@ -465,9 +466,16 @@ class Building(unittest.TestCase):
         self.assertEqual({step["WFWorkflowActionParameters"]["AppIntentDescriptor"]["TeamIdentifier"]
                           for step in steps if "AppIntentDescriptor" in step["WFWorkflowActionParameters"]}, {"TEAMTEAM12"})
 
+    def test_a_missing_xcode_and_an_unused_one_are_told_apart(self):
+        broken = subprocess.CompletedProcess([], 1, "", "")
+        for installed, words in ((False, "^Install Xcode"), (True, "sudo xcode-select")):
+            with mock.patch.object(xcode, "run", return_value=broken), mock.patch.object(Path, "exists", return_value=installed), \
+                    self.assertRaisesRegex(codex.Problem, words):
+                xcode.version()
+
     def test_every_team_gets_its_own_app_id(self):
-        self.assertEqual(iphone.bundle("ABCDE12345"), "actionbutton.codex.abcde12345")
-        self.assertEqual(iphone.bundle(None), "actionbutton.codex.simulator")
+        self.assertEqual(xcode.bundle("ABCDE12345"), "actionbutton.codex.abcde12345")
+        self.assertEqual(xcode.bundle(None), "actionbutton.codex.simulator")
 
     def test_the_action_button_is_recognised(self):
         def row(product, **more):
@@ -475,18 +483,18 @@ class Building(unittest.TestCase):
             return {"identifier": "x", "hardwareProperties": dict(hard, **more), "connectionProperties": {}, "deviceProperties": {}}
         rows = [row("iPhone15,2"), row("iPhone16,1"), row("iPhone17,5"), row("iPhone18,1"),
                 row("iPhone18,1", reality="simulated"), row("iPad16,3", deviceType="iPad"), row("Watch7,1", platform="watchOS")]
-        with mock.patch.object(iphone, "ask_json", return_value={"devices": rows}):
-            self.assertEqual([(phone["id"], phone["action_button"]) for phone in iphone.devices()],
+        with mock.patch.object(xcode, "ask_json", return_value={"devices": rows}):
+            self.assertEqual([(phone["id"], phone["action_button"]) for phone in xcode.devices()],
                              [("iPhone15,2", False), ("iPhone16,1", True), ("iPhone17,5", True), ("iPhone18,1", True)])
 
     def test_the_teams_come_from_xcode(self):
         accounts = {"one": [{"teamID": "FREE", "teamName": "Me", "isFreeProvisioningTeam": True}],
                     "two": [{"teamID": "PAID", "teamName": "Co", "isFreeProvisioningTeam": False}]}
         exported = plistlib.dumps({"IDEProvisioningTeamByIdentifier": accounts}).decode()
-        with mock.patch.object(iphone, "run", return_value=subprocess.CompletedProcess([], 0, exported, "")):
-            self.assertEqual(iphone.teams(), [("PAID", "Co", False), ("FREE", "Me", True)])
-        with mock.patch.object(iphone, "run", return_value=subprocess.CompletedProcess([], 1, "", "no such domain")):
-            self.assertEqual(iphone.teams(), [])
+        with mock.patch.object(xcode, "run", return_value=subprocess.CompletedProcess([], 0, exported, "")):
+            self.assertEqual(xcode.teams(), [("PAID", "Co", False), ("FREE", "Me", True)])
+        with mock.patch.object(xcode, "run", return_value=subprocess.CompletedProcess([], 1, "", "no such domain")):
+            self.assertEqual(xcode.teams(), [])
 
 
 if __name__ == "__main__":

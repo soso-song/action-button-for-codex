@@ -23,7 +23,7 @@ struct AnswerCard: View {
         if scheme == .dark {
             content.background {
                 if reduceTransparency || contrast == .increased {
-                    AnswerNight.surface.clipShape(ContainerRelativeShape())
+                    AnswerColors.surface.clipShape(ContainerRelativeShape())
                 } else {
                     // Shortcuts draws the glass and the Done button. Only darken what is behind the text.
                     let shade = Color.black.opacity(0.66)
@@ -40,8 +40,27 @@ struct AnswerCard: View {
     }
 }
 
+/// The same answer inside the app, for questions that were asked there.
+struct AnswerPage: View {
+    let answer: Answer
+    @Environment(\.dismiss) private var dismiss
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                AnswerBody(answer.text, inApp: true).textSelection(.enabled).padding(20)
+            }
+            .navigationTitle("Answer").navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) { ShareLink(item: answer.text) }
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            }
+        }
+        .tint(.brand)
+    }
+}
+
 /// Dark colors that stay readable on top of a video.
-enum AnswerNight {
+enum AnswerColors {
     static let surface = Color(red: 0.065, green: 0.074, blue: 0.094)
     static let table = Color(red: 0.109, green: 0.125, blue: 0.155)
     static let ink = Color(red: 0.925, green: 0.936, blue: 0.96)
@@ -96,7 +115,7 @@ struct AnswerBody: View {
             }
         }
         .font(bodyFont)
-        .foregroundStyle(dark && contrast == .standard ? AnswerNight.ink : Color.primary)
+        .foregroundStyle(dark && contrast == .standard ? AnswerColors.ink : Color.primary)
         .environment(\.colorScheme, inApp ? scheme : .dark)
         .multilineTextAlignment(.leading)
         .lineLimit(nil)
@@ -106,7 +125,7 @@ struct AnswerBody: View {
 
     private func literal(_ code: String) -> Text {
         guard dark, code.contains("├─") || code.contains("└─") else { return Text(verbatim: code) }
-        return Text(AnswerNight.tree(code))
+        return Text(AnswerColors.tree(code))
     }
 
     private func inline(_ source: String) -> Text {
@@ -123,7 +142,7 @@ struct AnswerBody: View {
     }
 
     private func field(_ key: String, _ value: String) -> Text {
-        let name = inline(key).font(smallFont).foregroundColor(dark ? AnswerNight.label : .primary.opacity(0.82))
+        let name = inline(key).font(smallFont).foregroundColor(dark ? AnswerColors.label : .primary.opacity(0.82))
         return Text("\(name)  \(inline(value))")
     }
 
@@ -155,7 +174,7 @@ struct AnswerBody: View {
         }
         .frame(maxWidth: dark ? .infinity : nil, alignment: .leading)
         .padding(10)
-        .background(dark ? AnswerNight.table : Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 10))
+        .background(dark ? AnswerColors.table : Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 10))
     }
 
     /// With fewer columns than headers, the last one wraps below its row instead.
@@ -164,7 +183,7 @@ struct AnswerBody: View {
             GridRow {
                 ForEach(0..<columns, id: \.self) { col in
                     inline(headers[col]).fontWeight(.semibold)
-                        .foregroundStyle(dark ? AnswerNight.accent : Color.primary)
+                        .foregroundStyle(dark ? AnswerColors.accent : Color.primary)
                 }
             }
             ForEach(rows.indices, id: \.self) { row in

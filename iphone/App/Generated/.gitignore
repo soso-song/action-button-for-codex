@@ -1,0 +1,3 @@
+# ./setup puts this Mac's address and the finished shortcut here, in its own copy of the repo. They never belong in Git.
+*
+!.gitignore

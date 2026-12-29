@@ -31,7 +31,7 @@ from contextlib import closing
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import extras  # noqa: E402
+import attachments  # noqa: E402
 from codex import Codex, Problem, Refused, open_chat  # noqa: E402
 
 FOLDER = Path(os.environ.get("ACTION_BUTTON_HOME") or Path.home() / ".action-button-for-codex")
@@ -88,8 +88,8 @@ def submit(db, request, audio):
         parts, chat = [recording(audio)], config()["chat"]
     except Problem as problem:
         return reply(question, "rejected", message=str(problem))
-    notes = [note for note in (extras.place(request.get("place")),
-                               extras.save(FOLDER / "files", question, request.get("pictures"))) if note]
+    notes = [note for note in (attachments.place(request.get("place")),
+                               attachments.save(FOLDER / "files", question, request.get("pictures"))) if note]
     if notes:
         parts.insert(0, {"type": "text", "text": "\n".join(notes), "text_elements": []})
     with open(FOLDER / "sending", "w") as lock:
@@ -181,7 +181,8 @@ def probe():
             name = codex.check(config()["chat"])
     except Problem as problem:
         return {"state": "rejected", "message": str(problem)}
-    (FOLDER / "iphone-seen").touch()
+    simulated = os.environ.get("SSH_CONNECTION", "").startswith("127.")  # it calls from this Mac itself
+    (FOLDER / ("simulator-seen" if simulated else "iphone-seen")).touch()
     return {"state": "ready", "message": name}
 
 
@@ -215,15 +216,15 @@ def read(stream):
 def main():
     os.umask(0o077)
     if sys.argv[1:] == ["clean-up"]:
-        time.sleep(extras.KEEP + 5)
-        return extras.tidy(FOLDER / "files")
+        time.sleep(attachments.KEEP + 5)
+        return attachments.tidy(FOLDER / "files")
     if os.environ.get("SSH_ORIGINAL_COMMAND", "").strip() != "phone":
         sys.exit("This key can only ask Codex a question.")
     signal.alarm(60)
     try:
         request, audio = read(sys.stdin.buffer)
         signal.alarm(150)
-        extras.tidy(FOLDER / "files")
+        attachments.tidy(FOLDER / "files")
         if request["action"] == "probe":
             result = probe()
         else:

@@ -5,7 +5,7 @@ import AVFoundation
 ///
 /// AVAudioRecorder can pause what is playing at the moment it starts. A capture session that is
 /// told to mix before the microphone is attached does not. The file and the samples share one queue.
-final class MixedInput: NSObject, AVCaptureAudioDataOutputSampleBufferDelegate, @unchecked Sendable {
+final class MixingRecorder: NSObject, AVCaptureAudioDataOutputSampleBufferDelegate, @unchecked Sendable {
     let url: URL
     private let queue = DispatchQueue(label: "microphone", qos: .userInitiated)
     private let capture = AVCaptureSession()

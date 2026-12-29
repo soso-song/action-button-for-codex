@@ -9,7 +9,7 @@ import re
 import shutil
 import time
 
-KEEP = 30 * 60  # seconds
+KEEP = 30 * 60  # seconds. The app's SettingsView.swift says 30 minutes too
 PICTURE = 800 * 1024
 ALBUM = 6 * 1024 * 1024
 NAME = re.compile(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}")

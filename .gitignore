@@ -2,8 +2,5 @@ __pycache__/
 *.pyc
 .DS_Store
 xcuserdata/
-.build/
-# ./setup writes these, and only into its own copy of this folder. They name your Mac.
+# ./setup writes this into its own copy of the repo. It names your signing team.
 Local.xcconfig
-iphone/App/Generated/*
-!iphone/App/Generated/.gitkeep

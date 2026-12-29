@@ -500,12 +500,12 @@
         }
       }
     },
-    "To use another chat, run ./setup mac --chat on your Mac.": {
+    "To use another chat, run ./setup mac --chat NAME on your Mac.": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "想换聊天，请在 Mac 上运行 ./setup mac --chat。"
+            "value": "想换聊天，请在 Mac 上运行 ./setup mac --chat 聊天名。"
           }
         }
       }

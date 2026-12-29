@@ -1,4 +1,4 @@
-"""Builds the app with Xcode, puts it on an iPhone or a simulator, and pairs the two."""
+"""Everything this project asks of Xcode: build the app, put it on an iPhone or in a simulator, and pair it."""
 import contextlib
 import getpass
 import json
@@ -45,12 +45,14 @@ def ask_json(*command, timeout=60):
 
 # What this Mac has -------------------------------------------------------------
 
-def xcode():
+def version():
     """Xcode's version, or a Problem that says what is missing."""
     done = run("/usr/bin/xcodebuild", "-version")
-    if done.returncode:
-        raise Problem("Install Xcode from the App Store and open it once. If it is installed, run:\n"
+    if done.returncode and Path("/Applications/Xcode.app").exists():
+        raise Problem("Xcode is installed, but this Mac doesn't use it yet. Run this and type the Mac's password:\n"
                       "        sudo xcode-select -s /Applications/Xcode.app")
+    if done.returncode:
+        raise Problem("Install Xcode from the App Store and open it once.")
     if int(re.search(r"Xcode (\d+)", done.stdout).group(1)) < 26:
         raise Problem("Update Xcode to version 26 or later.")
     if run("/usr/bin/xcodebuild", "-checkFirstLaunchStatus").returncode:
@@ -109,7 +111,7 @@ def configure(team):
     if REPO != source.resolve():  # it is the copy itself that renews the app
         shutil.rmtree(source, ignore_errors=True)
         for name in ("mac", "iphone"):
-            shutil.copytree(REPO / name, source / name, ignore=shutil.ignore_patterns("__pycache__", "xcuserdata", ".build"))
+            shutil.copytree(REPO / name, source / name, ignore=shutil.ignore_patterns("__pycache__", "xcuserdata"))
         shutil.copy2(REPO / "setup", source / "setup")
     (source / "iphone" / "Local.xcconfig").write_text(
         "DEVELOPMENT_TEAM = %s\nBASE_ID = %s\n" % (team or "", bundle(team)))

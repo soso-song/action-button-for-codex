@@ -21,7 +21,7 @@ struct MicFailure: Error {
 enum MicPath {
     /// AVAudioRecorder, mixed with whatever else plays.
     case recorder
-    /// A capture session. Used when something is already playing, because it does not pause it.
+    /// A capture session. Used while the iPhone's own speaker is playing, because it does not pause it.
     case capture
     /// The microphone alone. It would silence other apps, so it is only for a quiet iPhone.
     case alone
@@ -66,7 +66,7 @@ enum MicPath {
 /// Records until it is told to stop. There is no silence detection and no time limit.
 @MainActor final class Recorder: NSObject, AVAudioRecorderDelegate {
     private var recorder: AVAudioRecorder?
-    private var mixed: MixedInput?
+    private var mixed: MixingRecorder?
     private var meter: Task<Void, Never>?
     private var interruption: NSObjectProtocol?
     private var lost: (() -> Void)?
@@ -94,7 +94,7 @@ enum MicPath {
             if outputs.contains(.airPlay) { options.insert(.allowAirPlay) }
             try session.setCategory(path == .alone ? .record : .playAndRecord, mode: .default, options: options)
             if path == .capture && speaker {
-                let input = MixedInput(url: url)
+                let input = MixingRecorder(url: url)
                 mixed = input
                 active = true
                 step = "capture"

@@ -1,4 +1,4 @@
-# Describes ActionButton.xcodeproj. The project is in Git, so you need XcodeGen only after changing this file.
+# Describes ActionButton.xcodeproj. The project is in Git, so you need XcodeGen only after changing this file or adding one to the app.
 name: ActionButton
 options:
   deploymentTarget:
@@ -7,11 +7,15 @@ options:
   developmentLanguage: en
   defaultConfig: Release
 packages:
-  Link:
-    path: Link
+  swift-nio-ssh:
+    url: https://github.com/apple/swift-nio-ssh.git
+    exactVersion: 0.15.0
+  swift-nio:
+    url: https://github.com/apple/swift-nio.git
+    from: 2.85.0
 configFiles:
-  Debug: Config.xcconfig
-  Release: Config.xcconfig
+  Debug: Signing.xcconfig
+  Release: Signing.xcconfig
 settings:
   base:
     SWIFT_VERSION: "5.0"
@@ -32,7 +36,7 @@ targets:
       - path: App/Generated
         type: folder
         buildPhase: resources
-      - path: Shared
+      - path: DynamicIsland/QuestionActivity.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: "$(BASE_ID)"
@@ -54,19 +58,22 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
     dependencies:
-      - package: Link
+      - package: swift-nio-ssh
+        product: NIOSSH
+      - package: swift-nio
+        products: [NIOCore, NIOPosix]
       - target: ActionButtonIsland
   ActionButtonIsland:
     type: app-extension
     platform: iOS
-    sources: [Island, Shared]
+    sources: [DynamicIsland, App/Localizable.xcstrings]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: "$(BASE_ID).island"
         SKIP_INSTALL: YES
         APPLICATION_EXTENSION_API_ONLY: YES
     info:
-      path: Island/Info.plist
+      path: DynamicIsland/Info.plist
       properties:
         CFBundleDisplayName: Action Button
         CFBundleShortVersionString: "$(MARKETING_VERSION)"

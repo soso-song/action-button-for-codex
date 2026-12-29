@@ -23,7 +23,7 @@ HERE = Path(__file__).resolve().parent
 PORT = 22022
 LABEL = "io.github.action-button-for-codex"
 AGENT = Path.home() / "Library/LaunchAgents" / (LABEL + ".plist")
-CODE = ("service.py", "codex.py", "extras.py")
+CODE = ("service.py", "codex.py", "attachments.py")  # what runs for every question. The rest only serves ./setup
 
 
 def settings():

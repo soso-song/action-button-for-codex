@@ -13,31 +13,36 @@ struct RecordQuestion: AudioRecordingIntent, LiveActivityIntent {
     static var authenticationPolicy: IntentAuthenticationPolicy { .requiresAuthentication }
 
     @MainActor func perform() async throws -> some IntentResult & ReturnsValue<String> {
-        let model = VoiceModel.shared
+        let model = Asker.shared
         UserDefaults.standard.set(true, forKey: HomeView.usedKey)
         // Pressing the button again must never send what was said into the first recording.
         guard !model.busy else {
-            let inApp = model.turn?.fromShortcut == false
+            let inApp = model.question?.fromShortcut == false
             return .result(value: inApp ? ShortcutRun.shared.explain(Trouble.busy.localizedDescription) : "")
         }
         do {
             try await model.start(fromShortcut: true) {
                 try await requestConfirmation(
-                    actionName: .custom(acceptLabel: "Try Again", acceptAlternatives: [], denyLabel: "Cancel", denyAlternatives: []),
-                    dialog: "The microphone did not start. Pause the video or end the call, then try again.")
+                    actionName: buttons(String(localized: "Try Again")),
+                    dialog: .init(stringLiteral: String(localized: "The microphone did not start. Pause the video or end the call, then try again.")))
             }
         } catch let trouble as Trouble {
             return .result(value: ShortcutRun.shared.explain(trouble.localizedDescription))
         } catch { return .result(value: "") }
-        guard let turn = model.turn else {
+        guard let question = model.question else {
             return .result(value: ShortcutRun.shared.explain(Trouble.interrupted.localizedDescription))
         }
-        let ticket = await ShortcutRun.shared.record(turn, model: model) {
-            try await requestConfirmation(
-                actionName: .custom(acceptLabel: "Stop and Send", acceptAlternatives: [], denyLabel: "Cancel", denyAlternatives: []),
-                dialog: "Recording", showDialogAsPrompt: false, snippetIntent: ShowRecording())
+        let ticket = await ShortcutRun.shared.record(question, model: model) {
+            try await requestConfirmation(actionName: buttons(String(localized: "Stop and Send")),
+                                          dialog: "Recording", showDialogAsPrompt: false, snippetIntent: ShowRecording())
         }
         return .result(value: ticket)
+    }
+
+    /// Shortcuts draws the card's buttons itself and does not know the app's translations. So they go out translated.
+    private func buttons(_ accept: String) -> ConfirmationActionName {
+        .custom(acceptLabel: .init(stringLiteral: accept), acceptAlternatives: [],
+                denyLabel: .init(stringLiteral: String(localized: "Cancel")), denyAlternatives: [])
     }
 }
 
@@ -47,7 +52,7 @@ struct ShowRecording: SnippetIntent {
     static let isDiscoverable = false
 
     @MainActor func perform() async throws -> some IntentResult & ShowsSnippetView {
-        .result(view: RecordingCard(started: VoiceModel.shared.recording ? VoiceModel.shared.turn?.began : nil))
+        .result(view: RecordingCard(started: Asker.shared.recording ? Asker.shared.question?.began : nil))
     }
 }
 
@@ -79,90 +84,90 @@ struct ShowAnswer: AppIntent {
 /// Keeps one question alive across the shortcut's separate steps.
 @MainActor final class ShortcutRun {
     static let shared = ShortcutRun()
-    private var current: Turn?
-    private weak var model: VoiceModel?
+    private var current: Question?
+    private weak var model: Asker?
     private var abandoned: Task<Void, Never>?
     private let gap: Duration
 
     init(gap: Duration = .seconds(45)) { self.gap = gap }
 
     /// `confirm` shows the card with Cancel and Stop and Send. Only the second one sends.
-    func record(_ turn: Turn, model: VoiceModel, confirm: () async throws -> Void) async -> String {
-        guard model.turn === turn, model.recording else { return "" }
+    func record(_ question: Question, model: Asker, confirm: () async throws -> Void) async -> String {
+        guard model.question === question, model.recording else { return "" }
         clear()
         self.model = model
-        current = turn
+        current = question
         var send = false
         do {
             try Task.checkCancellation()
             try await withTaskCancellationHandler {
                 try await confirm()
             } onCancel: {
-                Task { @MainActor in model.finish(turn.id, send: false) }
+                Task { @MainActor in model.finish(question.id, send: false) }
             }
             send = !Task.isCancelled
         } catch {
             // Cancelled, dismissed or not shown. None of these allows sending.
         }
-        guard current === turn else { return "" }
-        model.finish(turn.id, send: send)
+        guard current === question else { return "" }
+        model.finish(question.id, send: send)
         // If the recording broke off, there is nothing to send, but there is something to say.
-        guard send, turn.stopped || turn.outcome?.text != nil else {
-            model.abandon(turn)
+        guard send, question.stopped || question.outcome?.text != nil else {
+            model.abandon(question)
             clear()
             return ""
         }
-        watchForGap(turn)
-        return turn.id
+        watchForGap(question)
+        return question.id
     }
 
     /// Shows a problem the way an answer is shown, so the button never fails without a word.
     func explain(_ problem: String) -> String {
-        let turn = Turn(id: UUID().uuidString.lowercased(), fromShortcut: true)
-        turn.resolve(.problem(problem))
+        let question = Question(id: UUID().uuidString.lowercased(), fromShortcut: true)
+        question.resolve(.problem(problem))
         clear()
-        current = turn
-        return turn.id
+        current = question
+        return question.id
     }
 
     /// One short wait: "next" to be called again, "ready" when there is something to show, "end" otherwise.
-    func step(_ ticket: String, model: VoiceModel, slice: Duration = .seconds(12),
+    func step(_ ticket: String, model: Asker, slice: Duration = .seconds(12),
               unlocked: @MainActor () -> Bool = { Screen.unlocked }) async -> String {
         let end = ContinuousClock.now.advanced(by: slice)
-        guard let turn = current, turn.id == ticket else { return "end" }
+        guard let question = current, question.id == ticket else { return "end" }
         self.model = model
         abandoned?.cancel()
-        await turn.waitForEnd(until: end)
+        await question.waitForEnd(until: end)
         // On a locked iPhone, iOS closes the card at once and ends the shortcut. Hold the answer until it is unlocked.
-        while turn.outcome?.text != nil, !unlocked(), ContinuousClock.now < end, !Task.isCancelled {
+        while question.outcome?.text != nil, !unlocked(), ContinuousClock.now < end, !Task.isCancelled {
             try? await Task.sleep(for: .milliseconds(300))
         }
-        guard current === turn else { return "end" }
+        guard current === question else { return "end" }
         if Task.isCancelled {
-            model.abandon(turn)
+            model.abandon(question)
             clear()
             return "end"
         }
-        watchForGap(turn)
-        if turn.canKeepWaiting { return "next" }
-        if turn.outcome?.text != nil, !turn.dismissed { return unlocked() ? "ready" : "next" }
+        watchForGap(question)
+        if question.canKeepWaiting { return "next" }
+        if question.outcome?.text != nil, !question.dismissed { return unlocked() ? "ready" : "next" }
         clear()
         return "end"
     }
 
     func take(_ ticket: String, unlocked: Bool) -> Answer? {
-        guard let turn = current, turn.id == ticket, turn.outcome != nil else { return nil }
+        guard let question = current, question.id == ticket, question.outcome != nil else { return nil }
         defer { clear() }
-        return turn.answer(unlocked: unlocked)
+        return question.answer(unlocked: unlocked)
     }
 
     /// If iOS drops the shortcut between two steps, nobody is told. Don't keep waiting for it.
-    private func watchForGap(_ turn: Turn) {
+    private func watchForGap(_ question: Question) {
         abandoned?.cancel()
-        abandoned = Task { [weak self, weak turn, gap] in
+        abandoned = Task { [weak self, weak question, gap] in
             do { try await Task.sleep(for: gap) } catch { return }
-            guard !Task.isCancelled, let self, let turn, self.current === turn else { return }
-            self.model?.abandon(turn)
+            guard !Task.isCancelled, let self, let question, self.current === question else { return }
+            self.model?.abandon(question)
             self.clear()
         }
     }
