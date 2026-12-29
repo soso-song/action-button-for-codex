@@ -1,0 +1,605 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%@": {
+      "shouldTranslate": false
+    },
+    "%@  %@": {
+      "shouldTranslate": false
+    },
+    "%@ Nothing was sent.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@这次没有发送。"
+          }
+        }
+      }
+    },
+    "Action Button": {
+      "shouldTranslate": false
+    },
+    "Action button": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作按钮"
+          }
+        }
+      }
+    },
+    "Add": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加"
+          }
+        }
+      }
+    },
+    "Add the shortcut again": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新添加快捷指令"
+          }
+        }
+      }
+    },
+    "All of this is optional. Pictures stay on your Mac for 30 minutes, and Codex opens them only when a question needs them. What it opens goes to OpenAI, like the question itself.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "都可以不开。图片在 Mac 上保留 30 分钟，问题用得到时 Codex 才会打开。打开的内容和问题一样会发给 OpenAI。"
+          }
+        }
+      }
+    },
+    "Allow": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许"
+          }
+        }
+      }
+    },
+    "Allow Live Activities for Action Button in Settings.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在设置里允许 Action Button 使用实时活动。"
+          }
+        }
+      }
+    },
+    "Allow access in Settings": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "去设置里允许访问"
+          }
+        }
+      }
+    },
+    "Allow the microphone for Action Button in Settings.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在设置里允许 Action Button 使用麦克风。"
+          }
+        }
+      }
+    },
+    "Answer": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回答"
+          }
+        }
+      }
+    },
+    "Ask": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提问"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消"
+          }
+        }
+      }
+    },
+    "Chat": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聊天"
+          }
+        }
+      }
+    },
+    "Check the connection": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检查连接"
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成"
+          }
+        }
+      }
+    },
+    "It is on only while you ask a question.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只在你提问时打开。"
+          }
+        }
+      }
+    },
+    "It is turned off for this app in Settings.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置里关掉了这个 App 的麦克风。"
+          }
+        }
+      }
+    },
+    "Looking for it. Allow the local network if iOS asks.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在找。系统询问本地网络时请允许。"
+          }
+        }
+      }
+    },
+    "Microphone": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麦克风"
+          }
+        }
+      }
+    },
+    "Nothing was recorded, so nothing was sent.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有录到声音，这次没有发送。"
+          }
+        }
+      }
+    },
+    "Open Action Button once to connect it to your Mac.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先打开 Action Button，连上你的 Mac。"
+          }
+        }
+      }
+    },
+    "Open Settings": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开设置"
+          }
+        }
+      }
+    },
+    "Open Settings > Action Button. Swipe to Shortcut, tap Choose a Shortcut and pick Action Button for Codex. Then hold the button. The first time, tap Allow.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开设置 > 操作按钮，滑到快捷指令，点「选取快捷指令」，选 Action Button for Codex。然后按住按钮，第一次请点「允许」。"
+          }
+        }
+      }
+    },
+    "Photos from the last 2 minutes": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近 2 分钟的照片"
+          }
+        }
+      }
+    },
+    "Questions go to “%@”": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "问题会发到「%@」"
+          }
+        }
+      }
+    },
+    "REC": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录音"
+          }
+        }
+      }
+    },
+    "Record a question": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录下问题"
+          }
+        }
+      }
+    },
+    "Recording": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在录音"
+          }
+        }
+      }
+    },
+    "Records until you tap Stop and Send, then sends the recording to your Mac.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一直录到你点「停止并发送」，再把录音发给你的 Mac。"
+          }
+        }
+      }
+    },
+    "Screenshots from the last 2 minutes": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近 2 分钟的截图"
+          }
+        }
+      }
+    },
+    "Send along with a question": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "随问题一起发送"
+          }
+        }
+      }
+    },
+    "Set up": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置步骤"
+          }
+        }
+      }
+    },
+    "Settings": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置"
+          }
+        }
+      }
+    },
+    "Shortcut": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快捷指令"
+          }
+        }
+      }
+    },
+    "Show the answer": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示回答"
+          }
+        }
+      }
+    },
+    "Show the answer to ${ticket}": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示 ${ticket} 的回答"
+          }
+        }
+      }
+    },
+    "Starting": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在准备"
+          }
+        }
+      }
+    },
+    "Stop and Send": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止并发送"
+          }
+        }
+      }
+    },
+    "Tap Add, then choose Shortcuts and Add Shortcut.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点「添加」，选「快捷指令」，再点「添加快捷指令」。"
+          }
+        }
+      }
+    },
+    "The connection broke off while sending. Look in the chat on your Mac before you ask again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发送途中连接断了。再问之前，请先看看 Mac 上的聊天。"
+          }
+        }
+      }
+    },
+    "The connection to your Mac broke off.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "和 Mac 的连接断了。"
+          }
+        }
+      }
+    },
+    "The last question is still on its way.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上一个问题还在处理。"
+          }
+        }
+      }
+    },
+    "The microphone did not start, so nothing was sent. Pause the video or end the call, then try again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麦克风没有启动，这次没有发送。请暂停视频或结束通话后再试。"
+          }
+        }
+      }
+    },
+    "The microphone did not start. Pause the video or end the call, then try again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麦克风没有启动。请暂停视频或结束通话后再试。"
+          }
+        }
+      }
+    },
+    "The recording broke off, so nothing was sent.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录音中断了，这次没有发送。"
+          }
+        }
+      }
+    },
+    "The rest is in the chat on your Mac.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "后面的内容在 Mac 上的聊天里。"
+          }
+        }
+      }
+    },
+    "This is not the Mac the app was built for. Run ./setup phone on your Mac again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这不是这个 App 认识的那台 Mac。请在 Mac 上重新运行 ./setup phone。"
+          }
+        }
+      }
+    },
+    "This question came from the Action button. Its answer appears there.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个问题是用操作按钮问的，回答会在那边弹出。"
+          }
+        }
+      }
+    },
+    "Ticket": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编号"
+          }
+        }
+      }
+    },
+    "To use another chat, run ./setup mac --chat on your Mac.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "想换聊天，请在 Mac 上运行 ./setup mac --chat。"
+          }
+        }
+      }
+    },
+    "Try Again": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再试一次"
+          }
+        }
+      }
+    },
+    "Wait for the answer": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待回答"
+          }
+        }
+      }
+    },
+    "Wait for the answer to ${ticket}": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待 ${ticket} 的回答"
+          }
+        }
+      }
+    },
+    "Waiting for the answer": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在等回答"
+          }
+        }
+      }
+    },
+    "Where you are": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你所在的位置"
+          }
+        }
+      }
+    },
+    "Your Mac": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的 Mac"
+          }
+        }
+      }
+    },
+    "Your Mac can't be reached. Check that it is awake and on the same network as this iPhone.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连不上你的 Mac。请确认它醒着，并且和这部 iPhone 在同一个网络。"
+          }
+        }
+      }
+    },
+    "Your Mac doesn't know this iPhone yet. Run ./setup phone on your Mac.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的 Mac 还不认识这部 iPhone。请在 Mac 上运行 ./setup phone。"
+          }
+        }
+      }
+    },
+    "Your Mac no longer has this question. Look in the chat before you ask again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac 上已经没有这个问题了。再问之前，请先看看聊天。"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

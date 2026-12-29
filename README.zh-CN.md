@@ -2,94 +2,95 @@
 
 [English](README.md)
 
-**按下 iPhone 的操作按钮，直接问 Mac 上的 Codex。答案弹在当前画面上。**
+**按下 iPhone 的操作按钮，对 Mac 上的 Codex 说话，回答直接弹在你正在看的画面上。**
 
-| <img src="docs/film.jpg" width="270" alt="iPhone 正在播放短片，顶部卡片显示 Codex 的答案：All 12 tests passed."> | <img src="docs/page.png" width="270" alt="iPhone 上开着安大略湖的网页，顶部卡片显示 Codex 的答案：最深 244 米（802 英尺）。"> |
+官方的 Ask ChatGPT、Ask Codex 和 Message Dot 都会跳进 ChatGPT App，回答也留在那边。这个 App 全程在后台，放着视频也能问。
+
+| <img src="docs/ask.jpg" width="270" alt="iPhone 正在放电影，顶部的卡片显示正在录音，有「取消」和「停止并发送」两个按钮。"> | <img src="docs/answer.jpg" width="270" alt="电影还在放，顶部的卡片显示 Codex 的回答：12 项测试全都跑不了，因为 tip.py 不再导出 split。"> |
 |:---:|:---:|
-| Codex 在跑测试，片子照常播 | 边看边问，网页还在原处 |
+| 问：「我刚改了 tip.py，有测试挂掉吗？」 | Codex 跑完测试，找到了问题。电影一直没停 |
 
-- **不离开当前 App。** 手机上不会打开 ChatGPT。
-- **视频照常播放，** Codex 干活时、答案弹出来时都不会停。有些 App 会在你说话的那几秒暂停视频，说完自己接着播。
-- **接着已有的聊天问，** 历史、文件和权限都和 Mac 上一样。
-- **长任务也行。** 我们试过一个十分钟的任务，中途 iPhone 自己锁了屏，解锁后答案就弹了出来。
-- **一条苹果快捷指令，加一个 Python 文件。** 不用装 iPhone App。
+- **不离开当前画面。** iPhone 上不会打开任何 App，视频照常播放，说话时也不停。
+- **Codex 听到的是原声。** 发过去的是你的录音，不是转写的文字。
+- **就是你平时用的那个聊天，** 历史、文件和权限都和 Mac 上一样。关掉回答，再按一次就能追问。
+- **任务久一点也没关系。** 几秒也好，几分钟也好，Codex 做完，回答就弹出来。
+- **全是你自己的。** iPhone 直接连你的 Mac，没有服务器，不用 API 密钥，也不经过 App Store。
 
-## 为什么做这个
-
-OpenAI 的 *Ask ChatGPT*、*Ask Codex* 和 *Message Dot* 会让你跳到 ChatGPT，答案也留在那边。这个项目直接在你已有的 Codex 聊天里提问，再把答案送到你眼前，全程都在后台。
-
-> **Codex 为什么没有自带这个功能？** OpenAI 没说过。我们猜：一个任务可能要做好几分钟，中途 iPhone 要是锁了屏，答案就不一定弹得出来。这个项目也有同样的限制，不过 Mac 上的那个聊天里一定有答案。
+> **为什么 Codex 自己不做？** 我们没找到 OpenAI 的说法。我们猜，一个任务可能要几分钟，等做完时 iPhone 可能已经锁屏，而锁屏上弹不出回答。我们也有这个限制，所以回答会等你解锁再弹。
 
 <details>
-<summary>官方的快捷指令会做什么</summary>
+<summary>官方快捷指令实际会做什么</summary>
 
-| 操作 | 效果 |
+| 操作 | 结果 |
 |---|---|
-| Ask ChatGPT | 打开 ChatGPT，开一个新聊天 |
-| Ask Codex | 在 ChatGPT 里开一个新的 Codex 聊天，可以选择同时开始听写 |
-| Open Codex | 打开 ChatGPT，进入 Codex |
+| Ask ChatGPT | 打开 ChatGPT，新建聊天 |
+| Ask Codex | 在 ChatGPT 里新建 Codex 聊天，可选听写 |
 | Message Dot | [打开 ChatGPT](https://learn.chatgpt.com/docs/dots/channels#create-an-apple-shortcut)，进入你的 dot |
-| Speak to ChatGPT Voice、Speak to Codex Voice、Call Dot | 开始一通实时语音通话 |
+| Speak to ChatGPT Voice、Speak to Codex Voice、Call Dot | 开始实时语音通话 |
 
-以上来自 2026 年 12 月 28 日 ChatGPT iPhone 版 1.2026.342 里的说明和所链接的页面，我们实际运行过的只有 *Ask ChatGPT*。有位用户[没切换 App 就启动了](https://community.openai.com/t/1442621) *Speak to ChatGPT Voice*，但那是和 ChatGPT 通话，不是给你的 Codex 聊天发消息。
+2026 年 12 月 28 日在 ChatGPT iOS 1.2026.342 和上面的链接页面里看到的，其中只实际运行了 Ask ChatGPT。有人让 Speak to ChatGPT Voice [不切换 App 就启动了](https://community.openai.com/t/1442621)，不过那是和 ChatGPT 通话，不是给你的 Codex 聊天发消息。
 
 </details>
 
-## 安装
+## 交给你的 AI 来装
 
-需要一台保持唤醒、开着 ChatGPT 桌面版的 Mac，一部有操作按钮的 iPhone，以及苹果的命令行开发者工具（`xcode-select --install`）。两台设备要登录同一个 Apple 账户，连同一个 Wi-Fi。
+这是给爱折腾的人做的：把仓库交给你的 AI，它就能装出一个能用的 App。你需要：
 
-**1. 在 Mac 上**
+- 一台 Mac，装好 ChatGPT App 和 [Xcode](https://apps.apple.com/app/xcode/id497799835)。现在的 Xcode 要求 Apple 芯片和 macOS 26.6
+- 一部有操作按钮的 iPhone，iOS 26 或更新，还有数据线
+- 一个 Apple 账户，免费的就行
+- ChatGPT Plus 或更高的套餐。目前只有默认模型 GPT-6.3 Astra 能听录音
 
-```bash
-git clone https://github.com/soso-song/action-button-for-codex.git
+把这句话贴给 Mac 上的 Codex：
+
+```
+帮我装好 https://github.com/soso-song/action-button-for-codex ，照它的 AGENTS.md 一步步来。
 ```
 
-```bash
-cd action-button-for-codex && python3 action_button.py install
-```
+它会检查缺什么、编译 App、装到 iPhone 上，再和 Mac 配对。你只做它做不了的几件事：登录 Xcode，用线连上 iPhone，点「信任」和「允许」，给操作按钮选好快捷指令。
 
-选好由哪个聊天来回答，再在弹出的窗口里点「添加快捷指令」。iCloud 会把它同步到 iPhone。
+想自己装，就克隆仓库，从 `./setup check` 开始。它每次都会告诉你下一步做什么，直到全部就绪。
 
-**2. 在 iPhone 上**
+## 为什么这样设计
 
-打开「设置 > App > 快捷指令 > 高级」，开启「允许运行脚本」。然后在「快捷指令」里编辑这条快捷指令，点「SSH 密钥」旁边的密钥，选「拷贝公共密钥」。
+| 做法 | 好处 |
+|---|---|
+| 做成 App，不只是快捷指令 | 开麦克风时不打断视频。我们试过苹果自带的听写，会让一个视频 App 暂停 |
+| 发原声，不用听写 | 人名、代码、中英混说，都照你说的原样送到 |
+| 直接排进聊天自己的队列 | 问题进的就是你已有的聊天。Codex 正忙，就排队等 |
+| 分段等，不一次等到底 | iOS 只给后台步骤 30 秒，iOS 27 的 App 可以申请延长，iOS 26 不行。分成小段，两个系统都能用，Codex 要多久都行 |
+| 用 SSH 直连你的 Mac | iPhone 和 Mac 之间没有别人。iPhone 上的密钥只能做一件事：向那个聊天提问 |
+| 自己编译 | 这份 App 是你的，由你签名。想改哪里，让你的 AI 改 |
 
-**3. 在 Mac 上**
-
-```bash
-python3 action_button.py phone
-```
-
-它会从两台设备共用的剪贴板读取公钥。如果读不到，就把公钥发到 Mac，加上引号贴在 `phone` 后面。
-
-**4. 在 iPhone 上**
-
-打开「设置 > 操作按钮 > 快捷指令」，选 **Action Button for Codex**。长按按钮，再说出问题。
-
-第一次用时，要允许语音识别和运行脚本。接着会显示一串指纹，和第 3 步的一致再点「连接」。
-
-哪里不对，就运行 `python3 action_button.py check`。换聊天或卸载，见 `python3 action_button.py --help`。想出门也能用，就在两台设备上都装 Tailscale，运行 `python3 action_button.py shortcut --host 名称`（填 Mac 的 Tailscale 名称），再给操作按钮选上新生成的快捷指令。
+提问时还可以附带最近 2 分钟的截图、照片，或你所在的位置。默认都是关的。
 
 ## 使用须知
 
-- 苹果会把你的话转成文字。Codex 只收到这段文字，收不到录音，也看不到你的屏幕。
-- 谁拿着你已解锁的 iPhone，谁就能用它，所以请选一个权限你放心的聊天。快捷指令已设为锁屏时不能启动。
-- Mac 会监听 22022 端口，只认你登记过的 iPhone 密钥，这些密钥只能提问和等答案。不要在路由器上开放这个端口。
-- 你一提问，Mac 上的 ChatGPT 会切到那个聊天。如果 Codex 需要你批准，它会在那里等你。
-- 答案通过 `codex app-server` 读取，它[可能随时改动](https://learn.chatgpt.com/docs/developer-commands?surface=cli)。ChatGPT 更新后跑一次 `check`。
+- Mac 不能睡眠，ChatGPT App 要开着，并且和 iPhone 在同一个网络。出门在外应该可以用 [Tailscale](https://tailscale.com)，我们还没试过。
+- 一次只能问一个问题。回答出来之前，再按没有反应。
+- 看完回答点「完成」。要是先锁了屏，回答会关掉，聊天里还能看到。
+- 提问时，Mac 上的 ChatGPT 会切到那个聊天。如果 Codex 需要你批准，会在那里等你。
+- 问题会发给 OpenAI，和平时用 Codex 一样。
+- 谁拿着你解锁的 iPhone 都能提问，所以选一个权限你放心的聊天。`./setup unpair` 可以断开 iPhone。
+- 用免费 Apple 账户，App 每次能用 7 天。最后 3 天里 Mac 会自动续期，需要你接上 iPhone 时会提醒。
+- 提问走的是 `codex app-server`，它[可能随时变动](https://learn.chatgpt.com/docs/developer-commands?surface=cli)。哪天更新后坏了，先看 `mac/codex.py`。
 
 ## 测试情况
 
-2026 年 12 月 28 日和 29 日，在 iPhone 14 Pro（iOS 27.0.1）和 Mac（macOS 27.3，ChatGPT 26.1218）上测试。这部 iPhone 没有操作按钮，也没设密码。快捷指令是手动启动的，问题是打字输入的。两张截图都来自这次测试。
+**还没测：** 真机、耳机、Safari 以外的视频 App，以及 Tailscale。这个 App 来自作者每天在 iPhone 17 Pro 上用的私人版。
 
-| 测试 | 结果 |
-|---|---|
-| Safari 里的有声短片 | 从头到尾没停过：iPhone 在听时、Codex 干活时、答案弹出来时都没停 |
-| 小红书 App 里的视频 | iPhone 在听时停住，听完自己接着播 |
-| 十分钟的任务，中途 iPhone 锁屏 | 解锁后答案弹出来 |
-| 苹果模拟器里的操作按钮 | 能启动快捷指令。模拟器不能听写，也用不了 SSH |
+2026 年 12 月 29 日，用 GPT-6.3 Astra，在 Mac（macOS 27.3、Xcode 27.0、ChatGPT 26.1218）上用苹果的模拟器测试，机型 iPhone 17 Pro。按的是模拟的操作按钮，问题用语音播进模拟的麦克风。上面两张图都来自这些测试。
 
-还没测过：真的操作按钮、说出来的问题、设了密码的 iPhone、Tailscale、共用剪贴板，以及用 iCloud 同步快捷指令。
+| 测试 | iOS | 结果 |
+|---|---|---|
+| 在 Safari 里开着声音放电影时提问 | 27.0 | 说话时、Codex 工作时、回答弹出时，电影都没有停 |
+| 连问两个短问题 | 27.0 | 点「停止并发送」后 5 到 7 秒弹出回答，第二问接得上第一问 |
+| 任务跑 4 分钟，iPhone 一直锁着 | 27.0 | 一解锁回答就弹出来 |
+| Codex 正忙着别的事时提问 | 26.1 | 排队等到，正常回答 |
+| 回答还开着就锁屏 | 26.1、27.0 | 回答关掉了，之后按钮一直没反应，重启模拟器才恢复。真机会不会这样还不知道 |
+| 点取消 | 27.0 | 什么都没发 |
+| Mac 连不上 | 27.0 | 什么都没发，App 说明了原因 |
+| 让一个没见过这个项目的 AI 来装 | 27.0 | 只靠这个仓库，就在模拟器里装好、连上了 |
+| 用免费 Apple 账户签名 | | 签名成功，有效 7 天，还没装过真机 |
 
-<sub>社区项目，与 OpenAI、Apple 无关。短片：Big Buck Bunny（有裁剪），© copyright 2008, Blender Foundation / [www.bigbuckbunny.org](https://www.bigbuckbunny.org)，[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)。网页：维基百科 [Lake Ontario](https://en.wikipedia.org/wiki/Lake_Ontario)，[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)。代码：[MIT](LICENSE)。</sub>
+<sub>社区项目，与 OpenAI、Apple 无关。影片：Big Buck Bunny（有裁剪），© copyright 2008, Blender Foundation / [www.bigbuckbunny.org](https://www.bigbuckbunny.org)，[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)。代码：[MIT](LICENSE)。</sub>

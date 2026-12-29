@@ -1,0 +1,89 @@
+# For the AI doing the setup
+
+You are helping someone put this app on their own iPhone and connect it to Codex on their own Mac. Run everything on that Mac, in a clone that can stay, such as `~/action-button-for-codex`. Read this file once, then let `./setup check` guide you.
+
+## How to work
+
+- Run every `./setup` command outside your sandbox, and ask the person to approve that. Inside Codex's default sandbox, `./setup check` finds neither the open ChatGPT app nor the iPhone.
+- Start with `./setup check` and run it again after every step. It shows what works, what is missing and what comes next. Every command can be repeated safely, except `try`, which asks a new question each time, and `unpair` and `uninstall`, which undo the setup.
+- Lines marked `HUMAN` need the person's own hands. Tell them exactly what to tap, one step at a time, and wait for their answer.
+- Passwords, passcodes and verification codes are theirs to type. Never ask for one.
+- Ask them which chat should answer. Do not choose for them.
+- Leave Remote Login, the firewall and other settings alone. Nothing here needs them.
+- If a command fails, read its message and the table below before you change any code.
+
+## Steps
+
+1. **Xcode and Apple Account.** The person installs Xcode from the App Store, opens it once, keeps iOS selected when it asks what to install, and signs in under Xcode > Settings > Apple Accounts. A free Apple Account is enough. Both downloads together are about 11 GB, so say so first.
+2. **The chat.** Run `./setup chats` and ask which one should answer. A chat of its own works best, because every question from the iPhone lands there. For a new one, they send any first message in Codex in the ChatGPT app. Never use the chat you are working in: its question would wait for you, and you for its answer. The chat has to use GPT-6.3 Astra, which needs ChatGPT Plus or higher, because other models can't hear recordings. Its folder and permissions apply to every question, so ask the person to check them.
+3. **The Mac.** Run `./setup mac --chat ID`, then `./setup try "What is two plus two?"`. This asks a real question and switches the ChatGPT app to that chat, so say so first. macOS may announce a new background item. That is the listener.
+4. **The iPhone.** Ask which one it is. It needs an Action button (iPhone 15 Pro, or any iPhone 16 or later) and iOS 26 or later. The person connects it with a cable, unlocks it and taps Trust. On the iPhone they turn on Settings > Privacy & Security > Developer Mode and tap Restart. After the restart they unlock it, tap Enable and enter the passcode. If Developer Mode isn't listed, open Xcode > Open Developer Tool > Device Hub (Xcode 26: Window > Devices and Simulators), select the iPhone, click Pair if it is offered, and look again.
+5. **The app.** Run `./setup phone`. The first build takes a few minutes, so give it time or run it in the background. If macOS asks for a password for codesign, the person types the Mac's password and clicks Always Allow. On a free account the first run usually stops with a message about trust. The person opens Settings > General > VPN & Device Management on the iPhone, taps their account and taps Trust. Then run the same command again.
+6. **In the Action Button app.** It lists what is left, and the person does it. The last two get their check mark with the first question:
+   - Allow the microphone, and allow the local network when iOS asks.
+   - Tap Add, choose Shortcuts, then Add Shortcut.
+   - Open the iPhone's Settings > Action Button, swipe to Shortcut, tap Choose a Shortcut, and pick **Action Button for Codex**.
+7. **The first question.** They press and hold the Action button on the side of the iPhone, let go, tap Allow the first time, talk, and tap Stop and Send. The answer appears on top of whatever is on screen. Finish with `./setup check`.
+
+Tell them at the end:
+
+- The Mac has to be awake, with the ChatGPT app open.
+- On a free account the app works for 7 days at a time. In the last 3 days this Mac tries several times a day to renew it, and shows a notification if it needs the iPhone. `./setup phone` does it by hand.
+- The iPhone can ask that chat anything the chat is allowed to do. If the iPhone is lost, run `./setup unpair`.
+
+**No iPhone at hand?** Do steps 1 to 3, then run `./setup simulator`. You are done when the app shows the chat's name under Your Mac. To ask something, the person clicks Ask in the simulated iPhone. It records through the Mac's microphone. The shortcut and the Action button can wait for the real iPhone.
+
+**Away from home (not tested yet):** with Tailscale on both devices, run `./setup mac --also NAME.TAILNET.ts.net`, then `./setup phone`. The app tries the local network first.
+
+## When something goes wrong
+
+| What you see | What to do |
+|---|---|
+| Xcode says iOS is not installed | `xcodebuild -downloadPlatform iOS` |
+| Xcode has several teams, or several iPhones are within reach | Ask which one, then add `--team` or `--device` as the message shows |
+| "maximum App ID limit" or "maximum number of apps" | Limits of a free account: 10 new app IDs in 7 days, and 3 apps on an iPhone. Wait, or delete an app |
+| "Your Mac can't be reached" on the iPhone | The Mac is asleep, on another network or behind a VPN, or the app may not use the local network (iPhone Settings > Apps > Action Button). If the Mac has a new name or port, run `./setup phone` |
+| "Your Mac doesn't know this iPhone yet" | `./setup phone` |
+| "The connection to your Mac broke off" | The Mac was too busy to answer in time. The app keeps trying. Wait a minute |
+| The app no longer opens | Its 7 days are over. `./setup phone` |
+| A question never gets an answer | Open the chat on the Mac. Codex may be waiting there for an approval, or ChatGPT quit in the middle |
+| The button does nothing | It takes one question at a time. Wait for the answer, or close the last one with Done. Then check that a shortcut is chosen in Settings > Action Button |
+| The answer was gone after the iPhone locked | An open answer closes when the iPhone locks. It is still in the chat. In Apple's simulator the button then stayed silent until a restart. If that happens on a real iPhone, restart it, and tap Done before it locks |
+| It stopped working after a ChatGPT update | Everything asked of Codex is in `mac/codex.py`. To compare it with the current protocol, run `/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex app-server generate-json-schema --experimental --out DIR` |
+
+## What it puts on this Mac
+
+- `~/.action-button-for-codex`: settings, keys, the answers of the last 2 days, and the build. Recordings are not kept
+- Two launch agents, `io.github.action-button-for-codex` and `io.github.action-button-for-codex.renew`
+- A simulated iPhone named Action Button, if you ran `./setup simulator`
+
+`./setup uninstall` removes all of it. The person deletes the app and the shortcut on the iPhone.
+
+## Changing the code
+
+```
+setup        the command you run
+mac/         the Mac side, Python 3.9 and its standard library only
+  service.py    runs once for every call from the iPhone, and describes the messages
+  codex.py      everything that is asked of Codex
+  extras.py     optional pictures and location
+  listener.py   the private SSH listener
+  iphone.py     builds, signs, installs and pairs the app
+  shortcut.py   builds the shortcut
+  renewal.py    renews the app every week
+iphone/      the app, SwiftUI for iOS 26 and later
+  App/Shortcut.swift     the shortcut's three steps
+  App/VoiceModel.swift   recording, sending, waiting
+  App/Recorder.swift     starting the microphone without stopping a video
+  Link/                  the SSH connection
+tests/       tests for the Mac side
+```
+
+- `./setup phone` and `./setup simulator` build from a copy, so nothing personal ends up in this folder. Keep it that way.
+- Rules to keep: only Stop and Send may send a recording. A question keeps its ID and is added to the chat at most once. An answer is shown only for the question it belongs to.
+- Run the tests after a change. They use no real chat and no microphone:
+  ```
+  python3 -m unittest discover tests
+  xcodebuild test -project iphone/ActionButton.xcodeproj -scheme ActionButton -destination 'platform=iOS Simulator,name=iPhone 17'
+  ```
+- After adding a file to the app or changing `iphone/project.yml`, run `xcodegen generate` in `iphone/` (`brew install xcodegen`) and keep the project's `Package.resolved`.

@@ -1,4 +1,9 @@
 __pycache__/
 *.pyc
-*.shortcut
 .DS_Store
+xcuserdata/
+.build/
+# ./setup writes these, and only into its own copy of this folder. They name your Mac.
+Local.xcconfig
+iphone/App/Generated/*
+!iphone/App/Generated/.gitkeep

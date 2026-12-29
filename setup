@@ -1,0 +1,321 @@
+#!/usr/bin/env python3
+"""Sets up Action Button for Codex. Start with: ./setup check"""
+import argparse
+import getpass
+import json
+import os
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+import uuid
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent / "mac"))
+import iphone  # noqa: E402
+import listener  # noqa: E402
+import renewal  # noqa: E402
+from codex import Codex, Problem, program  # noqa: E402
+from service import FOLDER  # noqa: E402
+
+
+# Showing where things stand -------------------------------------------------------
+
+def check(_):
+    """What works, what is missing, and who has to do it."""
+    todo = []
+
+    def ok(text):
+        print("  ok     " + text)
+
+    def missing(text, fix, human=False):
+        todo.append(fix)
+        print("  %s  %s\n           %s" % ("HUMAN " if human else "TODO  ", text, fix.replace("\n", "\n           ")))
+
+    def attempt(work, human=False):
+        try:
+            return work()
+        except Problem as problem:
+            first, _, rest = str(problem).partition("\n")
+            missing(first, rest.strip() or first, human)
+
+    print("This Mac")
+    version = attempt(iphone.xcode, human=True)
+    if version:
+        ok(version)
+        teams = iphone.teams()
+        if teams:
+            ok("Apple Account in Xcode: " + ", ".join("%s%s" % (name, ", free" if free else "") for _, name, free in teams))
+        else:
+            missing("Xcode has no Apple Account",
+                    "Open Xcode > Settings > Apple Accounts, click +, and sign in. A free Apple Account is fine.", True)
+    if attempt(program):
+        ok("Codex is installed")
+    if not subprocess.run(["/usr/bin/pgrep", "-x", "ChatGPT"], capture_output=True).returncode:
+        ok("The ChatGPT app is open")
+    else:
+        missing("The ChatGPT app is closed", "Open it and sign in. It answers the questions.", True)
+    settings = listener.settings()
+    if not settings.get("chat"):
+        missing("No chat has been chosen", "Run ./setup chats, ask which chat should answer, then run ./setup mac --chat ID")
+    else:
+        def chat():
+            with Codex() as codex:
+                return codex.check(settings["chat"])
+        name = attempt(chat)
+        if name:
+            ok("Chat: " + name)
+        if listener.listening(settings.get("port", 0)):
+            ok("Listening for the iPhone on port %d" % settings["port"])
+        else:
+            missing("Nothing is listening for the iPhone", "Run ./setup mac")
+
+    print("iPhone")
+    phones, seen = version and attempt(iphone.devices, human=True), FOLDER / "iphone-seen"
+    if "paired" in settings and listener.keys("iphone"):
+        ok("The app is installed and paired")
+        if seen.exists() and seen.stat().st_mtime > settings["paired"]:
+            ok("It last checked in %s" % ago(seen.stat().st_mtime))
+        else:
+            missing("The app has not reached this Mac yet",
+                    "Open Action Button on the iPhone and allow the microphone and the local network.", True)
+        days = (settings["expires"] - time.time()) / 86400
+        if days < 2:
+            missing("The app stops opening in %.1f days" % max(days, 0), "Run ./setup phone to renew it")
+        else:
+            ok("It opens for %d more days, and this Mac renews it by itself" % days)
+    elif phones == []:
+        missing("No iPhone found", "Connect the iPhone with a cable, unlock it and tap Trust. Then, on the iPhone, turn on\n"
+                "Settings > Privacy & Security > Developer Mode, which restarts it.\n"
+                "No iPhone at hand? ./setup simulator shows the app in a simulated one.", True)
+    elif phones:
+        missing("The app is not on an iPhone yet", "Run ./setup phone")
+    if listener.keys("simulator"):
+        ok("A simulated iPhone is paired")
+    for phone in phones or []:
+        notes = [phone["model"], "iOS " + phone["system"]]
+        notes += [] if phone["ready"] else ["not connected"]
+        notes += [] if phone["developer_mode"] else ["Developer Mode is off"]
+        notes += [] if phone["action_button"] else ["no Action button"]
+        print("         %s (%s) %s" % (phone["name"], ", ".join(notes), phone["id"]))
+    print("\n" + ("Next: " + todo[0].replace("\n", " ") if todo else "Everything on this list works."))
+    sys.exit(1 if todo else 0)
+
+
+def ago(moment):
+    minutes = (time.time() - moment) / 60
+    return "just now" if minutes < 2 else "%d minutes ago" % minutes if minutes < 120 else \
+        "%d hours ago" % (minutes / 60) if minutes < 2880 else "%d days ago" % (minutes / 1440)
+
+
+def chats(_):
+    """List recent Codex chats, newest first."""
+    with Codex() as codex:
+        rows = codex.chats()
+    if not rows:
+        raise Problem("There are no Codex chats yet. Start one in the ChatGPT app.")
+    for chat, name in rows:
+        print("%s  %s" % (chat, name))
+
+
+# Doing the work -------------------------------------------------------------------
+
+def mac(args):
+    """Install or update the part that runs on this Mac."""
+    settings = listener.settings()
+    chat = args.chat or settings.get("chat")
+    if not chat:
+        raise Problem("Say which chat should answer: ./setup mac --chat ID. ./setup chats lists them.")
+    with Codex() as codex:
+        chat = codex.named(chat)
+        name = codex.check(chat)
+    changes = {"chat": chat}
+    if args.also is not None:
+        changes["also"] = args.also
+    listener.save(**changes)
+    listener.install(args.port or settings.get("port") or listener.PORT)
+    print("Questions go to the chat: %s" % name)
+    print("The Mac is ready. It answers only iPhones you pair.\n"
+          "Test it: ./setup try \"What is two plus two?\"  This asks a real question in that chat.")
+    if (args.also is not None or args.port) and listener.keys("iphone"):
+        print("Run ./setup phone so the app learns the new address.")
+
+
+def choose_phone(wanted, saved):
+    ready = [one for one in iphone.devices() if one["ready"]]
+    known = [one for one in ready if (wanted or saved) in (one["id"], one["name"])]
+    if known or len(ready) == 1 and not (wanted or saved):
+        return (known or ready)[0]
+    if ready and not wanted:
+        raise Problem("Ask which iPhone to use, then add --device:\n" + "\n".join(
+            "        --device %s  %s, %s" % (one["id"], one["name"], one["model"]) for one in ready))
+    raise Problem("The iPhone is not ready. Connect it with a cable, unlock it and tap Trust.\n"
+                  "        On the iPhone, Settings > Privacy & Security > Developer Mode has to be on.")
+
+
+def phone(args, renewing=False):
+    """Build the app, put it on the iPhone and pair it. Run it again to update or renew."""
+    iphone.xcode()
+    settings = listener.settings()
+    teams = {key: (name, free) for key, name, free in iphone.teams()}
+    team = args.team or (settings.get("team") if settings.get("team") in teams else None)
+    if not teams:
+        raise Problem("Add an Apple Account in Xcode > Settings > Apple Accounts first. A free one is fine.")
+    if team not in teams:
+        if team or len(teams) > 1:
+            raise Problem("Ask which signing team to use, then add --team:\n" + "\n".join(
+                "        --team %s  %s%s" % (key, name, " (free)" if free else "") for key, (name, free) in teams.items()))
+        team = next(iter(teams))
+    target = choose_phone(args.device, settings.get("device"))
+    if not target["developer_mode"]:
+        raise Problem("On the iPhone, turn on Settings > Privacy & Security > Developer Mode. It restarts once.")
+    if target["system"].split(".")[0] in map(str, range(26)):
+        raise Problem("This iPhone runs iOS %s. The app needs iOS 26 or later." % target["system"])
+    print("Building for %s (%s). The first build takes a few minutes." % (target["name"], target["model"]), flush=True)
+    app = iphone.build(team=team, device=target["id"])
+    iphone.install(target["id"], app)
+    expires = iphone.profile(app / "embedded.mobileprovision")[1]
+    listener.save(team=team, device=target["id"], expires=expires)
+    renewal.start()
+    print("The app is on the iPhone. It opens for %d days, and this Mac renews it before that,\n"
+          "whenever the iPhone is connected or on the same Wi-Fi." % ((expires - time.time()) / 86400))
+    if renewing:
+        return
+    began = time.time()
+    iphone.launch(target["id"], team)
+    if not iphone.pair(lambda: iphone.key_from(target["id"], team), "iphone"):
+        raise Problem("The app did not hand over its key. Open Action Button on the iPhone, then run this again.")
+    listener.save(paired=began)
+    print("It is paired with this Mac. The app itself shows what is left to do on the iPhone.")
+
+
+def renew(_):
+    """Renew the app if it is about to stop opening. This Mac runs it by itself."""
+    settings = listener.settings()
+    left = (settings.get("expires", 0) - time.time()) / 86400
+    if "device" not in settings or left > 3:
+        return
+    time.sleep(60)  # a Mac that has just woken up needs a moment to find the iPhone
+    try:
+        phone(argparse.Namespace(team=None, device=None), renewing=True)
+    except Exception:
+        if 0 < left < 1.5:
+            renewal.tell("Connect your iPhone and run ./setup phone. The app is about to stop opening.")
+        raise
+
+
+def simulator(_):
+    """Try the app in a simulated iPhone, without touching a real one."""
+    iphone.xcode()
+    print("Starting a simulated iPhone and building the app. The first time takes a few minutes.", flush=True)
+    udid = iphone.simulator()
+    iphone.open_in_simulator(udid, iphone.build(simulator=udid))
+    began, seen = time.time(), FOLDER / "iphone-seen"
+    if not iphone.pair(lambda: iphone.key_from_simulator(udid), "simulator"):
+        raise Problem("The app did not hand over its key. Look at the simulated iPhone.")
+    iphone.show_simulator()
+    while not (seen.exists() and seen.stat().st_mtime > began):
+        if time.time() > began + 90:
+            raise Problem("The app is paired but has not reached this Mac yet. It keeps trying. Look at the simulated iPhone.")
+        time.sleep(1)
+    print("The app is open in a simulated iPhone and connected. Look for the Device Hub window, or Simulator in Xcode 26.\n"
+          "Its microphone is this Mac's microphone.\n"
+          "For a picture of its screen: xcrun simctl io %s screenshot screen.png" % udid)
+
+
+def try_it(args):
+    """Speak a question with the Mac's own voice and send it the way the iPhone does."""
+    settings = listener.settings()
+    if not listener.listening(settings.get("port", 0)):
+        raise Problem("Nothing is listening. Run ./setup mac first.")
+    with tempfile.TemporaryDirectory() as folder:
+        key, sound = Path(folder) / "key", Path(folder) / "question.m4a"
+        subprocess.run(["/usr/bin/ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "try", "-f", str(key)], check=True)
+        subprocess.run(["/usr/bin/say", "-o", str(sound), "--data-format=aac", " ".join(args.question)], check=True)
+        signal.signal(signal.SIGTERM, lambda *_: sys.exit("Stopped waiting."))  # so that the key below never stays
+        listener.forget("try")
+        listener.allow(Path(str(key) + ".pub").read_text(), "try")
+        try:
+            question, audio = str(uuid.uuid4()), sound.read_bytes()
+            answer = call(settings["port"], key, {"action": "submit", "id": question, "audioBytes": len(audio)}, audio)
+            print("Sent. Waiting up to 3 minutes for the answer.", flush=True)
+            end = time.time() + 180
+            while answer["state"] in ("pending", "unknown") and not answer.get("missing") and time.time() < end:
+                answer = call(settings["port"], key, {"action": "status", "id": question, "waitMs": 15000})
+        finally:
+            listener.forget("try")
+    print(answer.get("answer") or answer.get("message") or (
+        "The question is in the chat, but there is no answer yet. Look at the chat in the ChatGPT app."
+        if answer["state"] == "pending" else "The question did not reach Codex."))
+
+
+def call(port, key, request, audio=b""):
+    known = listener.host_key()
+    with tempfile.NamedTemporaryFile("w", suffix=".hosts") as hosts:
+        hosts.write("[127.0.0.1]:%d %s\n" % (port, known))
+        hosts.flush()
+        done = subprocess.run(
+            ["/usr/bin/ssh", "-F", "/dev/null", "-p", str(port), "-i", str(key), "-o", "IdentitiesOnly=yes",
+             "-o", "IdentityAgent=none", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes",
+             "-o", "UserKnownHostsFile=" + hosts.name, "-o", "LogLevel=ERROR", getpass.getuser() + "@127.0.0.1", "phone"],
+            input=json.dumps(request).encode() + b"\n" + audio, capture_output=True, timeout=180)
+    if done.returncode:
+        raise Problem("The Mac's own listener refused: " + done.stderr.decode(errors="replace").strip()[-300:])
+    return json.loads(done.stdout)
+
+
+def unpair(_):
+    """Disconnect every iPhone, and stop renewing the app."""
+    renewal.stop()
+    if listener.settings():
+        listener.forget()
+        listener.save(device=None, paired=None, expires=None)
+    print("No iPhone can reach this Mac any more.")
+
+
+def uninstall(_):
+    """Remove everything from this Mac. Chats are not touched."""
+    renewal.stop()
+    iphone.delete_simulator()
+    listener.uninstall()
+    print("Removed from this Mac. Delete the app and the shortcut on the iPhone yourself.")
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="./setup", description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True, metavar="command")
+
+    def add(name, work, **options):
+        command = commands.add_parser(name, help=work.__doc__, description=work.__doc__)
+        command.set_defaults(work=work)
+        for flag, values in options.items():
+            command.add_argument(flag if values.get("nargs") == "+" and flag == "question" else "--" + flag, **values)
+
+    add("check", check)
+    add("chats", chats)
+    add("mac", mac, chat={"help": "ID or name of the chat that answers"}, port={"type": int, "help": "default %d" % listener.PORT},
+        also={"nargs": "*", "metavar": "ADDRESS", "help": "more addresses for this Mac, such as its Tailscale name"})
+    add("phone", phone, device={"help": "ID or name, when several iPhones are connected"},
+        team={"help": "signing team, when Xcode has several"})
+    add("simulator", simulator)
+    add("renew", renew)
+    add("try", try_it, question={"nargs": "+"})
+    add("unpair", unpair)
+    add("uninstall", uninstall)
+    args = parser.parse_args()
+    if sys.platform != "darwin":
+        sys.exit("This needs a Mac.")
+    if os.environ.get("CODEX_SANDBOX"):
+        sys.exit("Run ./setup outside Codex's sandbox. Inside, the iPhone, the ChatGPT app and the listener look missing.")
+    try:
+        args.work(args)
+    except Problem as problem:
+        sys.exit(str(problem))
+    except KeyboardInterrupt:
+        sys.exit("\nStopped waiting. The answer will still be in the chat on this Mac.")
+
+
+if __name__ == "__main__":
+    main()

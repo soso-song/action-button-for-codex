@@ -1,0 +1,4 @@
+// ./setup writes Local.xcconfig with your signing team and your own app ID.
+BASE_ID = actionbutton.codex.simulator
+DEVELOPMENT_TEAM =
+#include? "Local.xcconfig"

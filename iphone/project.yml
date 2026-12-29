@@ -1,0 +1,93 @@
+# Describes ActionButton.xcodeproj. The project is in Git, so you need XcodeGen only after changing this file.
+name: ActionButton
+options:
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+  defaultConfig: Release
+packages:
+  Link:
+    path: Link
+configFiles:
+  Debug: Config.xcconfig
+  Release: Config.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: 1
+    GENERATE_INFOPLIST_FILE: NO
+    SWIFT_EMIT_LOC_STRINGS: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+targets:
+  ActionButton:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+        excludes: [Generated]
+      - path: App/Generated
+        type: folder
+        buildPhase: resources
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "$(BASE_ID)"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Action Button
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        LSRequiresIPhoneOS: true
+        NSMicrophoneUsageDescription: Records your question while the red microphone is showing.
+        NSLocalNetworkUsageDescription: Connects to your own Mac.
+        NSPhotoLibraryUsageDescription: Sends photos or screenshots from the last 2 minutes along with a question.
+        NSLocationWhenInUseUsageDescription: Sends where you are along with a question.
+        NSSupportsLiveActivities: true
+        PHPhotoLibraryPreventAutomaticLimitedAccessAlert: true
+        UIBackgroundModes: [audio]
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+    dependencies:
+      - package: Link
+      - target: ActionButtonIsland
+  ActionButtonIsland:
+    type: app-extension
+    platform: iOS
+    sources: [Island, Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "$(BASE_ID).island"
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+    info:
+      path: Island/Info.plist
+      properties:
+        CFBundleDisplayName: Action Button
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+  Tests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "$(BASE_ID).tests"
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: ActionButton
+schemes:
+  ActionButton:
+    build:
+      targets:
+        ActionButton: all
+        Tests: [test]
+    test:
+      targets: [Tests]
