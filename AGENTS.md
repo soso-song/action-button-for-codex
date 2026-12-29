@@ -4,7 +4,7 @@ You are helping someone put this app on their own iPhone and connect it to Codex
 
 ## How to work
 
-- Run every `./setup` command outside your sandbox, and ask the person to approve that. Inside Codex's default sandbox, `./setup check` finds neither the open ChatGPT app nor the iPhone.
+- Run every `./setup` command outside your sandbox, and ask the person to approve that.
 - Start with `./setup check` and run it again after every step. It shows what works, what is missing and what comes next. Every command can be repeated safely, except `try`, which asks a new question each time, and `unpair` and `uninstall`, which undo the setup.
 - Lines marked `HUMAN` need the person's own hands. Tell them exactly what to tap, one step at a time, and wait for their answer.
 - Passwords, passcodes and verification codes are theirs to type. Never ask for one.
@@ -17,9 +17,9 @@ You are helping someone put this app on their own iPhone and connect it to Codex
 1. **Xcode and Apple Account.** The person installs Xcode from the App Store, opens it once, keeps iOS selected when it asks what to install, and signs in under Xcode > Settings > Apple Accounts. A free Apple Account is enough. Both downloads together are about 11 GB, so say so first.
 2. **The chat.** Run `./setup chats` and ask which one should answer. A chat of its own works best, because every question from the iPhone lands there. For a new one, they send any first message in Codex in the ChatGPT app. Never use the chat you are working in: its question would wait for you, and you for its answer. The chat has to use GPT-6.3 Astra, which needs ChatGPT Plus or higher, because other models can't hear recordings. Its folder and permissions apply to every question, so ask the person to check them.
 3. **The Mac.** Run `./setup mac --chat ID`, then `./setup try "What is two plus two?"`. This asks a real question and switches the ChatGPT app to that chat, so say so first. macOS may announce a new background item. That is the listener.
-4. **The iPhone.** Ask which one it is. It needs an Action button (iPhone 15 Pro, or any iPhone 16 or later) and iOS 26 or later. The person connects it with a cable, unlocks it and taps Trust. On the iPhone they turn on Settings > Privacy & Security > Developer Mode and tap Restart. After the restart they unlock it, tap Enable and enter the passcode. If Developer Mode isn't listed, open Xcode > Open Developer Tool > Device Hub (Xcode 26: Window > Devices and Simulators), select the iPhone, click Pair if it is offered, and look again.
-5. **The app.** Run `./setup phone`. The first build takes a few minutes, so give it time or run it in the background. If macOS asks for a password for codesign, the person types the Mac's password and clicks Always Allow. On a free account the first run usually stops with a message about trust. The person opens Settings > General > VPN & Device Management on the iPhone, taps their account and taps Trust. Then run the same command again.
-6. **In the Action Button app.** It lists what is left, and the person does it. The last two get their check mark with the first question:
+4. **The iPhone.** Ask which one it is. Only the last one you set up is renewed. It needs an Action button (iPhone 15 Pro, or any iPhone 16 or later) and iOS 26 or later. The person connects it with a cable, unlocks it and taps Trust. On the iPhone they turn on Settings > Privacy & Security > Developer Mode and tap Restart. After the restart they unlock it, tap Enable and enter the passcode. If Developer Mode isn't listed, open Xcode > Open Developer Tool > Device Hub (Xcode 26: Window > Devices and Simulators), select the iPhone, click Pair if it is offered, and look again.
+5. **The app.** Run `./setup phone`. The first build takes a few minutes, so give it time or run it in the background. The iPhone has to be unlocked when it ends. If macOS asks for a password for codesign, the person types the Mac's password and clicks Always Allow. On a free account the first run usually stops with a message about trust. The person opens Settings > General > VPN & Device Management on the iPhone, taps their account and taps Trust. Then run the same command again.
+6. **In the Action Button app.** It lists what is left, and the person does it. The list goes away with the first question:
    - Allow the microphone, and allow the local network when iOS asks.
    - Tap Add, choose Shortcuts, then Add Shortcut.
    - Open the iPhone's Settings > Action Button, swipe to Shortcut, tap Choose a Shortcut, and pick **Action Button for Codex**.
@@ -42,7 +42,7 @@ Tell them at the end:
 | Xcode says iOS is not installed | `xcodebuild -downloadPlatform iOS` |
 | Xcode has several teams, or several iPhones are within reach | Ask which one, then add `--team` or `--device` as the message shows |
 | "maximum App ID limit" or "maximum number of apps" | Limits of a free account: 10 new app IDs in 7 days, and 3 apps on an iPhone. Wait, or delete an app |
-| "Your Mac can't be reached" on the iPhone | The Mac is asleep, on another network or behind a VPN, or the app may not use the local network (iPhone Settings > Apps > Action Button). If the Mac has a new name or port, run `./setup phone` |
+| "Your Mac can't be reached" on the iPhone | The Mac is asleep, on another network or behind a VPN, or the app may not use the local network (iPhone Settings > Apps > Action Button). If the Mac has a new name, or another port (`./setup mac --port N`), run `./setup phone` |
 | "Your Mac doesn't know this iPhone yet" | `./setup phone` |
 | "The connection to your Mac broke off" | The Mac was too busy to answer in time. The app keeps trying. Wait a minute |
 | The app no longer opens | Its 7 days are over. `./setup phone` |
@@ -53,7 +53,7 @@ Tell them at the end:
 
 ## What it puts on this Mac
 
-- `~/.action-button-for-codex`: settings, keys, the answers of the last 2 days, and the build. Recordings are not kept
+- `~/.action-button-for-codex`: settings, keys, the answers of the last 2 days, and the build. Recordings are not kept there
 - Two launch agents, `io.github.action-button-for-codex` and `io.github.action-button-for-codex.renew`
 - A simulated iPhone named Action Button, if you ran `./setup simulator`
 
@@ -62,28 +62,42 @@ Tell them at the end:
 ## Changing the code
 
 ```
-setup        the command you run
-mac/         the Mac side, Python 3.9 and its standard library only
-  service.py    runs once for every call from the iPhone, and describes the messages
-  codex.py      everything that is asked of Codex
-  extras.py     optional pictures and location
-  listener.py   the private SSH listener
-  iphone.py     builds, signs, installs and pairs the app
-  shortcut.py   builds the shortcut
-  renewal.py    renews the app every week
-iphone/      the app, SwiftUI for iOS 26 and later
-  App/Shortcut.swift     the shortcut's three steps
-  App/VoiceModel.swift   recording, sending, waiting
-  App/Recorder.swift     starting the microphone without stopping a video
-  Link/                  the SSH connection
-tests/       tests for the Mac side
+setup                      the command you run
+mac/                       what runs on the Mac. Python 3.9 and its standard library, nothing else
+  service.py               answers one call from the iPhone, and describes the messages
+  codex.py                 everything asked of Codex
+  attachments.py           optional pictures and location
+                           (these three run for every question, the rest serves ./setup)
+  listener.py              the private SSH listener, the iPhones it lets in, and the settings
+  xcode.py                 everything asked of Xcode: build, sign, install, pair, simulate
+  shortcut.py              builds the shortcut
+  renewal.py               the timer that runs ./setup renew
+  tests.py                 tests for this folder
+iphone/                    what runs on the iPhone. SwiftUI, iOS 26 or later
+  App/Shortcut.swift       the shortcut's three steps: record, wait, show
+  App/Asker.swift          records a question, sends it, waits for the answer
+  App/Question.swift       one question and its answer
+  App/Recorder.swift       starts the microphone without stopping a video
+  App/MixingRecorder.swift the recorder it uses while the iPhone's own speaker is playing
+  App/MacConnection.swift  what is said to the Mac, and this iPhone's key
+  App/SSH.swift            the connection that carries it
+  App/AnswerCard.swift     how an answer looks
+  App/RecentPictures.swift optional photos and screenshots
+  App/Location.swift       optional location
+  App/Trouble.swift        what can go wrong, in the words people read
+  App/HomeView.swift       the app's own screen. Its settings are in SettingsView.swift
+  DynamicIsland/           the red microphone in the Dynamic Island
+  Tests/                   tests for this folder
+  project.yml              describes the Xcode project
+docs/                      pictures, test results and details for people
 ```
 
 - `./setup phone` and `./setup simulator` build from a copy, so nothing personal ends up in this folder. Keep it that way.
 - Rules to keep: only Stop and Send may send a recording. A question keeps its ID and is added to the chat at most once. An answer is shown only for the question it belongs to.
 - Run the tests after a change. They use no real chat and no microphone:
   ```
-  python3 -m unittest discover tests
+  python3 mac/tests.py
   xcodebuild test -project iphone/ActionButton.xcodeproj -scheme ActionButton -destination 'platform=iOS Simulator,name=iPhone 17'
   ```
+- After a change in `service.py`, `codex.py`, `attachments.py` or `listener.py`, run `./setup mac` again. After any other change, run `./setup phone` or `./setup simulator`. A changed shortcut has to be added again, in the app's settings.
 - After adding a file to the app or changing `iphone/project.yml`, run `xcodegen generate` in `iphone/` (`brew install xcodegen`) and keep the project's `Package.resolved`.
