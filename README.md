@@ -81,7 +81,7 @@ If something doesn't work, run `python3 action_button.py check`. To change the c
 
 ## Tested
 
-December 28 and 29, 2026, on an iPhone 14 Pro (iOS 27.0.1) and a Mac (macOS 27.3, ChatGPT 26.1218). Both screenshots are from these tests. That iPhone has no Action button, so the questions were typed and the shortcut was started by hand. In Apple's simulator, pressing the button started the shortcut and the film kept playing, but the simulator can't run the SSH step.
+December 28 and 29, 2026, on an iPhone 14 Pro (iOS 27.0.1) and a Mac (macOS 27.3, ChatGPT 26.1218). Both screenshots are from these tests. That iPhone has no Action button, so the shortcut was started by hand. The questions were typed, not spoken. In Apple's simulator, pressing the button started the shortcut and the film kept playing, but the simulator can't run the SSH step.
 
 Not tested yet: a real Action button, speaking, an iPhone with a passcode, Tailscale, and getting the shortcut through iCloud.
 
