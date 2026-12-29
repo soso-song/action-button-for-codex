@@ -114,7 +114,7 @@ The ChatGPT desktop app runs the question in your chat, with that chat's own mod
 
 ## Limits
 
-- If you lock your phone while it waits, the answer should appear when you unlock it. I tried this once, on a phone without a passcode. If it doesn't appear, look in the chat on your Mac.
+- If your phone is locked when the answer arrives, it may not pop up. In one short test it appeared after I unlocked the phone, but don't count on it. Either way, the answer is in the chat on your Mac.
 - If your phone loses the Mac while it waits, the shortcut stops. The answer is still in the chat.
 - Apple turns your speech into text on the way. The recording itself is not sent to your Mac.
 - Answers show as plain text, so tables look rough.
