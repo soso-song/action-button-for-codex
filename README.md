@@ -33,7 +33,7 @@ It follows [AGENTS.md](AGENTS.md): it builds the app, puts it on your iPhone and
 
 ## Why it exists
 
-OpenAI's own *Ask Codex* shortcut opens the ChatGPT app and leaves the answer there. This one stays in the background, sends your voice as you said it, and uses a chat you already have, so you can follow up.
+OpenAI's own *Ask Codex* shortcut opens the ChatGPT app and leaves the answer there. This one stays in the background and uses a chat you already have, so you can follow up. Codex hears your actual voice, not a transcript, so names, code and mixed languages come across more accurately.
 
 ## Good to know
 
