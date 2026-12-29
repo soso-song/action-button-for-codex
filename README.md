@@ -2,13 +2,17 @@
 
 [简体中文](README.zh-CN.md)
 
-**Press the Action button on your iPhone and talk to Codex on your Mac. The answer appears on top of whatever is on screen. No app opens, and your video keeps playing.**
+**Tell Codex what comes to mind, without switching apps.**
+
+Press the Action button on your iPhone and talk to Codex on your Mac. The answer appears on top of whatever is on screen. No app opens, and your video keeps playing.
 
 <table>
-<tr><th width="50%">Hold the button, let go, talk.<br>Tap <i>Stop and Send</i>.</th><th width="50%">The answer appears<br>when Codex is done.</th></tr>
-<tr><td align="center"><img src="docs/ask.jpg" width="260" alt="A video is playing on an iPhone. A card at the top says Recording and has two buttons, Cancel and Stop and Send."></td><td align="center"><img src="docs/answer.jpg" width="260" alt="The video is still playing. A card at the top shows the answer from Codex: the 3D print is 47% done, and a table lists three hot pot places, how to book each one online, and the wait."></td></tr>
-<tr><td align="center"><i>“How's my 3D print going?<br>Any hot pot open near me<br>that I can book online?”</i></td><td align="center">Codex checked the printer<br>and the restaurants.</td></tr>
+<tr><th width="33%">Hold the button, let go, talk.<br>Tap <i>Stop and Send</i>.</th><th width="33%">The answer appears<br>when Codex is done.</th><th width="33%">Hold it again<br>to follow up.</th></tr>
+<tr><td align="center"><img src="docs/ask.webp" width="250" alt="An iPhone playing a full-screen video. A card at the top says Recording and has two buttons, Cancel and Stop and Send."></td><td align="center"><img src="docs/answer.webp" width="250" alt="The next video is playing. A card at the top shows the answer: the 3D print is 51% done, and a table lists four hot pot places, how to book each one online, and the wait, marked with green, yellow and red dots."></td><td align="center"><img src="docs/follow-up.webp" width="250" alt="Another video, and the second answer: prices compared, a table for two booked for 2:30 PM, what to say at the door, address and time on the clipboard and in the calendar."></td></tr>
+<tr><td align="center"><i>“How's my 3D print going?<br>Any hot pot open near me<br>that I can book online?”</i></td><td align="center">Tap <i>Done</i><br>and keep scrolling.</td><td align="center"><i>“Compare that with Uber Eats,<br>DoorDash and Fantuan.<br>If eating there is cheaper,<br>book the best one for two.”</i></td></tr>
 </table>
+
+<sub>The answers in these pictures are examples.</sub>
 
 ## Why it exists
 
@@ -68,4 +72,4 @@ docs/       pictures and test results
 AGENTS.md   the guide your AI follows
 ```
 
-<sub>Not affiliated with OpenAI or Apple. Video: Big Buck Bunny (cropped), © copyright 2008, Blender Foundation / [www.bigbuckbunny.org](https://www.bigbuckbunny.org), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Code: [MIT](LICENSE).</sub>
+<sub>Not affiliated with OpenAI or Apple. Videos, cropped: Big Buck Bunny, © copyright 2008, Blender Foundation / [www.bigbuckbunny.org](https://www.bigbuckbunny.org), and Caminandes 3: Llamigos, Blender Foundation, both [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Code: [MIT](LICENSE).</sub>

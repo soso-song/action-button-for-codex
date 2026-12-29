@@ -15,14 +15,15 @@
 
 ## What we tested
 
-**Not yet:** asking from a real iPhone, headphones, talking over a loud video, video apps other than Safari, and Tailscale. The app grew out of a private one that its author uses every day on an iPhone 17 Pro.
+**Not yet:** asking from a real iPhone, headphones, talking over a loud video, video apps from the App Store, and Tailscale. The app grew out of a private one that its author uses every day on an iPhone 17 Pro.
 
-We tested on December 29, 2026, with GPT-6.3 Astra and a Mac (macOS 27.3, Xcode 27.0, ChatGPT 26.1218). The iPhone was simulated, except where the table says otherwise. We pressed its Action button and played spoken questions into its microphone. The pictures in the README are from these tests.
+We tested on December 29, 2026, with GPT-6.3 Astra and a Mac (macOS 27.3, Xcode 27.0, ChatGPT 26.1218). The iPhone was simulated, except where the table says otherwise. We pressed its Action button and played spoken questions into its microphone. The pictures in the README were recorded the same way, but their answers are examples. When we asked for real, Codex did read the progress of a 3D print and find hot pot places nearby. We have not let it book anything.
 
 | Test | iOS | Result |
 |---|---|---|
 | Ask while a video with sound plays in Safari | 27.0 | The video never paused: not while we talked, not while Codex worked, not when the answer appeared |
-| Two short questions in a row | 27.0 | Each answer appeared 5 to 11 seconds after Stop and Send. The second one built on the first |
+| Keep scrolling full-screen videos while Codex works, in a small player app made for this test | 27.0 | The answer appeared on top, and the videos kept playing with sound: 76.2 seconds of film in 76.6 seconds. In an earlier run one stood still because our test player had not loaded enough of it |
+| Two short questions in a row | 27.0 | Each answer appeared 5 to 15 seconds after Stop and Send. The second one built on the first |
 | Four-minute task, iPhone locked the whole time | 27.0 | The answer appeared as soon as we unlocked it |
 | Ask while Codex is busy with something else | 26.1 | The question waited its turn and was answered |
 | Lock the iPhone while an answer is open | 26.1, 27.0 | The answer closed, and the button did nothing until another shortcut had shown a card. We don't know yet whether a real iPhone does this |

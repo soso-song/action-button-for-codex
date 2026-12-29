@@ -2,13 +2,17 @@
 
 [English](README.md)
 
-**按下 iPhone 的操作按钮，对 Mac 上的 Codex 说话，回答直接弹在你正在看的画面上。不打开任何 App，视频照常播放。**
+**想到什么，直接跟 Codex 说，不用切 App。**
+
+按下 iPhone 的操作按钮，对 Mac 上的 Codex 说话，回答直接弹在你正在看的画面上。不打开任何 App，视频照常播放。
 
 <table>
-<tr><th width="50%">长按按钮，松手，说话，<br>再点「停止并发送」</th><th width="50%">Codex 做完，<br>回答自己弹出来</th></tr>
-<tr><td align="center"><img src="docs/ask.zh-CN.jpg" width="260" alt="iPhone 正在放视频，顶部的卡片显示「正在录音」，有「取消」和「停止并发送」两个按钮。"></td><td align="center"><img src="docs/answer.zh-CN.jpg" width="260" alt="视频还在放，顶部的卡片显示 Codex 的回答：3D 打印到 48%，还剩 12 小时 15 分；表格列出三家火锅店、能不能网上预约和当前等位。"></td></tr>
-<tr><td align="center">「我的 3D 打印到哪了？<br>附近有什么火锅店开着，<br>能网上预约？」</td><td align="center">Codex 查了打印机，<br>也查了附近的店</td></tr>
+<tr><th width="33%">长按按钮，松手，说话，<br>再点「停止并发送」</th><th width="33%">Codex 做完，<br>回答自己弹出来</th><th width="33%">再长按一次，<br>接着追问</th></tr>
+<tr><td align="center"><img src="docs/ask.zh-CN.webp" width="250" alt="iPhone 正在全屏放视频，顶部的卡片显示「正在录音」，有「取消」和「停止并发送」两个按钮。"></td><td align="center"><img src="docs/answer.zh-CN.webp" width="250" alt="已经刷到下一条视频，顶部的卡片显示回答：3D 打印完成 51%；表格列出四家火锅店、怎么网上预约和当前等位，用绿点、黄点、红点标出。"></td><td align="center"><img src="docs/follow-up.zh-CN.webp" width="250" alt="又一条视频，第二个回答：比完了价格，订好下午 2:30 两位，写明到店怎么报，地址和时间放进了剪贴板和日历。"></td></tr>
+<tr><td align="center">「我的 3D 打印到哪了？<br>附近有什么火锅店开着，<br>能网上预约？」</td><td align="center">点一下 Done，<br>接着刷</td><td align="center">「跟 Uber Eats、DoorDash<br>和饭团比一下。店里吃<br>更便宜的话，就帮我<br>订最好的那家，两位。」</td></tr>
 </table>
+
+<sub>图里的回答是示例。</sub>
 
 ## 为什么做这个
 
@@ -68,4 +72,4 @@ docs/       图片和测试结果
 AGENTS.md   给你的 AI 看的安装说明
 ```
 
-<sub>与 OpenAI、Apple 无关。视频：Big Buck Bunny（有裁剪），© copyright 2008, Blender Foundation / [www.bigbuckbunny.org](https://www.bigbuckbunny.org)，[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)。代码：[MIT](LICENSE)。</sub>
+<sub>与 OpenAI、Apple 无关。视频（有裁剪）：Big Buck Bunny，© copyright 2008, Blender Foundation / [www.bigbuckbunny.org](https://www.bigbuckbunny.org)；Caminandes 3: Llamigos，Blender Foundation。都是 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)。代码：[MIT](LICENSE)。</sub>
