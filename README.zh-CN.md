@@ -18,9 +18,7 @@ OpenAI 官方的快捷指令 Ask Codex 会把你带进 ChatGPT App，回答也�
 
 ## 交给你的 AI 来装
 
-这是给爱折腾的人做的。App 已经能装到真机上，不过目前只在苹果的模拟器里提过问题。（[测过什么](docs/details.zh-CN.md#测过什么)）
-
-你需要：
+这是给爱折腾的人做的。你需要：
 
 - **一台 Mac**，Apple 芯片，macOS 26.6 或更高版本，装好 ChatGPT App 和 [Xcode](https://apps.apple.com/app/xcode/id497799835)
 - **一部 iPhone**，有操作按钮（15 Pro，或 16 及以后的机型），iOS 26 或更高版本，还有数据线
@@ -53,9 +51,11 @@ OpenAI 官方的快捷指令 Ask Codex 会把你带进 ChatGPT App，回答也�
 - Mac 要醒着、开着 ChatGPT App，并且和 iPhone 在同一个网络。
 - 一次只能问一个问题。Codex 需要你批准时，会在 Mac 上等你。
 - 说话时锁了屏，什么都不会发。Codex 工作时锁了屏，回答等你解锁再弹。
-- 锁屏前先点「完成」（图里是 Done）。在模拟器里，回答没关就锁屏，按钮会失灵，要等别的快捷指令弹过一次卡片才恢复。
+- 锁屏前先点「完成」（图里是 Done）。不然按钮可能没反应，要等别的快捷指令弹过一次卡片才恢复。
 - 用免费 Apple 账户，App 每次能用 7 天，Mac 会自动续期。
 - iPhone 解锁时，谁拿着它都能用那个聊天的权限问 Codex。问题会发给 OpenAI，和平时用 Codex 一样。
+
+更多见[细节和测试结果](docs/details.zh-CN.md)。
 
 ## 仓库里有什么
 

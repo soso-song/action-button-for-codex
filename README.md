@@ -18,9 +18,7 @@ OpenAI's own *Ask Codex* shortcut opens the ChatGPT app and leaves the answer th
 
 ## Let your AI set it up
 
-This is for people who like to tinker. The app installs on a real iPhone, but so far we have asked questions only in Apple's simulator. ([What we tested](docs/details.md#what-we-tested))
-
-You need:
+This is for people who like to tinker. You need:
 
 - **A Mac** with Apple silicon, macOS 26.6 or later, the ChatGPT app and [Xcode](https://apps.apple.com/app/xcode/id497799835)
 - **An iPhone** with an Action button (15 Pro, or 16 and later), iOS 26 or later, and its cable
@@ -53,9 +51,11 @@ To do it yourself, clone the repo and run `./setup check`. It tells you the next
 - Your Mac has to be awake, with the ChatGPT app open, on the same network as your iPhone.
 - One question at a time. If Codex needs your approval, it waits for you on the Mac.
 - If the iPhone locks while you talk, nothing is sent. If it locks while Codex works, the answer waits until you unlock.
-- Tap *Done* before you lock the iPhone. In the simulator, an answer left open blocked the button until another shortcut had shown a card.
+- Tap *Done* before you lock the iPhone. Otherwise the button may stay silent until another shortcut has shown a card.
 - With a free Apple Account, the app works for 7 days at a time. Your Mac renews it by itself.
 - Anyone holding your unlocked iPhone can ask Codex too, with that chat's permissions. What you ask goes to OpenAI, like everything in Codex.
+
+More in [details and test results](docs/details.md).
 
 ## What's in this repo
 
