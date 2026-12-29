@@ -3,7 +3,9 @@
 Everything happens in temporary folders. No test touches your chats, your
 settings, or the network outside this Mac.
 """
+import contextlib
 import getpass
+import io
 import json
 import os
 import plistlib
@@ -22,7 +24,7 @@ from unittest import mock
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.dont_write_bytecode = True
-import press_to_ask as pta  # noqa: E402
+import action_button as app  # noqa: E402
 
 CHAT = "11111111-2222-4333-8444-555555555555"
 
@@ -64,7 +66,7 @@ def turn(question, answer=None, status="completed", started=None, ended=True):
 
 class Case(unittest.TestCase):
     def setUp(self):
-        self.temp = Path(tempfile.mkdtemp(prefix="press-to-ask-")).resolve()
+        self.temp = Path(tempfile.mkdtemp(prefix="action-button-for-codex-")).resolve()
         self.addCleanup(shutil.rmtree, self.temp, ignore_errors=True)
         self.root = self.temp / "home"
         self.root.mkdir(mode=0o700)
@@ -72,12 +74,12 @@ class Case(unittest.TestCase):
         self.fake.write_text(FAKE)
         self.fake.chmod(0o755)
         self.codex(chats=[{"id": CHAT, "name": "Daily"}, {"id": "other", "name": None, "preview": "Fix\n the bug"}])
-        self.env = {"PRESS_TO_ASK_HOME": str(self.root), "PRESS_TO_ASK_CODEX": str(self.fake),
-                    "PRESS_TO_ASK_NO_OPEN": "1"}
-        for patch in (mock.patch.dict(os.environ, self.env), mock.patch.object(pta, "ROOT", self.root)):
+        self.env = {"ACTION_BUTTON_HOME": str(self.root), "ACTION_BUTTON_CODEX": str(self.fake),
+                    "ACTION_BUTTON_NO_OPEN": "1"}
+        for patch in (mock.patch.dict(os.environ, self.env), mock.patch.object(app, "ROOT", self.root)):
             patch.start()
             self.addCleanup(patch.stop)
-        pta.save(self.root / "config.json", {"chat": CHAT, "port": 1})
+        app.save(self.root / "config.json", {"chat": CHAT, "port": 1})
 
     def codex(self, **changes):
         path = self.temp / "codex.json"
@@ -89,85 +91,85 @@ class Case(unittest.TestCase):
 
 class Asking(Case):
     def test_question_goes_to_the_chosen_chat_word_for_word(self):
-        ticket = pta.ask("  --what's  $HOME `date`?\n两人多少钱 ")
-        self.assertRegex(ticket, pta.TICKET)
+        ticket = app.ask("  --what's  $HOME `date`?\n两人多少钱 ")
+        self.assertRegex(ticket, app.TICKET)
         self.assertEqual(self.codex()["queued"], [{"chat": CHAT, "text": "--what's  $HOME `date`?\n两人多少钱"}])
 
     def test_the_words_are_not_kept(self):
-        pta.ask("my secret question")
+        app.ask("my secret question")
         self.assertNotIn("secret", (self.root / "tickets.json").read_text())
         self.assertEqual((self.root / "tickets.json").stat().st_mode & 0o777, 0o600)
 
     def test_nothing_is_sent_when_nothing_was_heard(self):
         for silence in ("", "  \n", "\x00"):
-            with self.assertRaises(pta.Problem):
-                pta.ask(silence)
+            with self.assertRaises(app.Problem):
+                app.ask(silence)
         self.assertEqual(self.codex()["queued"], [])
 
     def test_a_refusal_is_explained(self):
         self.codex(refuse="no such session")
-        with self.assertRaisesRegex(pta.Problem, "no such session"):
-            pta.ask("hello")
+        with self.assertRaisesRegex(app.Problem, "no such session"):
+            app.ask("hello")
 
 
 class Answers(Case):
     def test_only_the_answer_to_this_question_comes_back(self):
         old = turn("price?", "old answer", started=int(time.time()) - 500)
-        ticket = pta.ask("price?")
+        ticket = app.ask("price?")
         self.codex(turns=[old, turn("something else", "wrong answer")])
-        self.assertEqual(pta.wait(ticket, 0), pta.WAITING)
+        self.assertEqual(app.wait(ticket, 0), app.WAITING)
         self.codex(turns=[old, turn("price?", "$78"), turn("something else", "wrong answer")])
-        self.assertEqual(pta.wait(ticket, 0), "$78")
+        self.assertEqual(app.wait(ticket, 0), "$78")
 
     def test_a_running_turn_is_not_an_answer(self):
-        ticket = pta.ask("go")
+        ticket = app.ask("go")
         for status in ("inProgress", "interrupted"):
             self.codex(turns=[turn("go", "half", status=status, ended=False)])
-            self.assertEqual(pta.wait(ticket, 0), pta.WAITING)
+            self.assertEqual(app.wait(ticket, 0), app.WAITING)
 
     def test_a_stopped_turn_does_not_wait_for_ever(self):
-        ticket = pta.ask("go")
+        ticket = app.ask("go")
         self.codex(turns=[turn("go", status="interrupted")])
-        self.assertIn("stopped", pta.wait(ticket, 0))
+        self.assertIn("stopped", app.wait(ticket, 0))
         self.codex(turns=[turn("go")])
-        self.assertIn("without a written answer", pta.wait(ticket, 0))
+        self.assertIn("without a written answer", app.wait(ticket, 0))
 
     def test_asking_the_same_thing_twice_gives_each_its_own_answer(self):
-        first = pta.ask("again")
+        first = app.ask("again")
         self.codex(turns=[turn("again", "one")])
-        self.assertEqual(pta.wait(first, 0), "one")
-        second = pta.ask("again")
-        self.assertEqual(pta.wait(second, 0), pta.WAITING)
+        self.assertEqual(app.wait(first, 0), "one")
+        second = app.ask("again")
+        self.assertEqual(app.wait(second, 0), app.WAITING)
         self.codex(turns=self.codex()["turns"] + [turn("again", "two")])
-        self.assertEqual(pta.wait(second, 0), "two")
-        self.assertEqual(pta.wait(first, 0), "one")
+        self.assertEqual(app.wait(second, 0), "two")
+        self.assertEqual(app.wait(first, 0), "one")
 
     def test_an_answer_behind_many_newer_turns_is_still_found(self):
-        ticket = pta.ask("first")
+        ticket = app.ask("first")
         self.codex(turns=[turn("first", "found")] + [turn("later %d" % n, "no") for n in range(45)])
-        self.assertEqual(pta.wait(ticket, 0), "found")
+        self.assertEqual(app.wait(ticket, 0), "found")
 
     def test_a_very_long_answer_is_cut_with_a_note(self):
-        ticket = pta.ask("long")
-        self.codex(turns=[turn("long", "x" * (pta.MAX_ANSWER + 5))])
-        reply = pta.wait(ticket, 0)
+        ticket = app.ask("long")
+        self.codex(turns=[turn("long", "x" * (app.MAX_ANSWER + 5))])
+        reply = app.wait(ticket, 0)
         self.assertTrue(reply.endswith("in the chat on your Mac."))
-        self.assertLess(len(reply), pta.MAX_ANSWER + 100)
+        self.assertLess(len(reply), app.MAX_ANSWER + 100)
 
     def test_unknown_and_old_tickets(self):
-        with self.assertRaises(pta.Problem):
-            pta.wait("pta-" + "0" * 16, 0)
-        ticket = pta.ask("hello")
-        with mock.patch.object(pta, "KEEP", -1), self.assertRaises(pta.Problem):
-            pta.wait(ticket, 0)
+        with self.assertRaises(app.Problem):
+            app.wait("action-button-" + "0" * 16, 0)
+        ticket = app.ask("hello")
+        with mock.patch.object(app, "KEEP", -1), self.assertRaises(app.Problem):
+            app.wait(ticket, 0)
 
 
 class Phone(Case):
     KEY = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJmEFn6rR1hZ1p1m0mYy7o3pZ8qk1l2m3n4o5p6q7r8s"
 
     def add(self, *words):
-        with mock.patch("builtins.print"), mock.patch.object(pta, "fingerprint_of_mac", return_value=""):
-            pta.add_phone(mock.Mock(key=list(words)))
+        with mock.patch("builtins.print"), mock.patch.object(app, "fingerprint_of_mac", return_value=""):
+            app.add_phone(mock.Mock(key=list(words)))
 
     def test_a_key_is_added_once_and_locked_down(self):
         (self.root / "phones").touch()
@@ -175,16 +177,25 @@ class Phone(Case):
         self.add(*self.KEY.split(), "iPhone")
         self.assertEqual((self.root / "phones").read_text(), "restrict " + self.KEY + " phone\n")
 
+    def test_the_added_key_is_shown_the_way_the_iphone_shows_it(self):
+        (self.root / "phones").touch()
+        with mock.patch.object(app, "fingerprint_of_mac", return_value=""), \
+                contextlib.redirect_stdout(io.StringIO()) as said:
+            app.add_phone(mock.Mock(key=self.KEY.split()))
+        shown = subprocess.run(["/usr/bin/ssh-keygen", "-l", "-E", "md5", "-f", "-"], input=self.KEY,
+                               capture_output=True, text=True).stdout.split()[1]
+        self.assertIn(shown[len("MD5:"):], said.getvalue())
+
     def test_anything_else_is_refused(self):
         (self.root / "phones").touch()
         for text in ("hello", "ssh-ed25519 notbase64!", "ssh-rsa " + self.KEY.split()[1],
                      'command="sh" ' + self.KEY):
-            with self.assertRaises(pta.Problem):
+            with self.assertRaises(app.Problem):
                 self.add(text)
         self.assertEqual((self.root / "phones").read_text(), "")
 
     def test_the_shortcut_waits_in_short_steps(self):
-        data = plistlib.loads(plistlib.dumps(pta.shortcut("mac.local", 22022, "me"), fmt=plistlib.FMT_BINARY))
+        data = plistlib.loads(plistlib.dumps(app.shortcut("mac.local", 22022, "me"), fmt=plistlib.FMT_BINARY))
         names = [a["WFWorkflowActionIdentifier"].rsplit("actions.", 1)[1] for a in data["WFWorkflowActions"]]
         self.assertEqual(names, ["dictatetext", "runsshscript", "repeat.count", "runsshscript", "gettext",
                                  "conditional", "conditional", "showresult", "exit", "conditional", "repeat.count"])
@@ -194,14 +205,14 @@ class Phone(Case):
         self.assertEqual(steps[3]["WFInput"]["Value"]["OutputUUID"], steps[1]["UUID"])
         # iOS refuses to compare an SSH result directly, so "If" has to look at the text step.
         self.assertEqual(steps[5]["WFInput"]["Variable"]["Value"]["OutputUUID"], steps[4]["UUID"])
-        self.assertEqual(steps[5]["WFConditionalActionString"], pta.WAITING)
+        self.assertEqual(steps[5]["WFConditionalActionString"], app.WAITING)
         self.assertIs(data["WFWorkflowIsDisabledOnLockScreen"], True)
 
     def test_chats_can_be_chosen_by_number_id_or_name(self):
         for wanted, chat in (("1", CHAT), ("2", "other"), (CHAT, CHAT), ("Fix the bug", "other")):
-            self.assertEqual(pta.choose_chat(wanted)[0], chat)
-        with self.assertRaises(pta.Problem):
-            pta.choose_chat("3")
+            self.assertEqual(app.choose_chat(wanted)[0], chat)
+        with self.assertRaises(app.Problem):
+            app.choose_chat("3")
 
 
 class Listener(Case):
@@ -212,11 +223,11 @@ class Listener(Case):
         with socket.socket() as spare:
             spare.bind(("127.0.0.1", 0))
             self.port = spare.getsockname()[1]
-        pta.write_files(self.port, CHAT)
+        app.write_files(self.port, CHAT)
         # The forced command starts with a clean environment, so hand it the test settings.
         wrapper = self.temp / "serve"
         wrapper.write_text("#!/bin/sh\nexport %s\nexec %s %s serve\n" % (
-            " ".join("%s='%s'" % kv for kv in self.env.items()), pta.python(), self.root / "press_to_ask.py"))
+            " ".join("%s='%s'" % kv for kv in self.env.items()), app.python(), self.root / "action_button.py"))
         wrapper.chmod(0o755)
         lines = (self.root / "sshd_config").read_text().splitlines()
         lines = ["ForceCommand %s" % wrapper if x.startswith("ForceCommand") else x for x in lines]
@@ -225,13 +236,13 @@ class Listener(Case):
             subprocess.run(["/usr/bin/ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(self.temp / name)],
                            check=True)
         with mock.patch("builtins.print"):
-            pta.add_phone(mock.Mock(key=(self.temp / "phone.pub").read_text().split()))
+            app.add_phone(mock.Mock(key=(self.temp / "phone.pub").read_text().split()))
         self.sshd = subprocess.Popen(["/usr/sbin/sshd", "-D", "-e", "-f", str(self.root / "sshd_config")],
                                      stderr=subprocess.DEVNULL)
         self.addCleanup(self.sshd.wait)
         self.addCleanup(self.sshd.terminate)
         for _ in range(50):
-            if pta.listening(self.port):
+            if app.listening(self.port):
                 return
             time.sleep(0.1)
         self.fail("sshd did not start")
@@ -245,7 +256,7 @@ class Listener(Case):
 
     def test_a_full_question_and_answer(self):
         ticket = self.ssh("ask", "两人多少钱？\n").stdout
-        self.assertRegex(ticket, pta.TICKET)
+        self.assertRegex(ticket, app.TICKET)
         self.assertEqual(self.codex()["queued"][0]["text"], "两人多少钱？")
         self.codex(turns=[turn("两人多少钱？", "| 项目 | 价格 |\n|---|---|\n| 合计 | $78 |")])
         self.assertEqual(self.ssh("wait", ticket).stdout, "| 项目 | 价格 |\n|---|---|\n| 合计 | $78 |")
@@ -255,7 +266,7 @@ class Listener(Case):
         self.assertEqual((said.returncode, said.stdout), (0, "Nothing was heard, so nothing was sent."))
         self.assertEqual(self.ssh("wait", said.stdout).stdout, said.stdout)
         # The phone must never be told to wait for a question that does not exist.
-        for lost in ("", pta.WAITING):
+        for lost in ("", app.WAITING):
             self.assertIn("try again", self.ssh("wait", lost).stdout)
 
     def test_the_phone_key_can_do_nothing_else(self):
@@ -269,14 +280,14 @@ class Listener(Case):
         seen = subprocess.run(["/usr/bin/ssh-keyscan", "-p", str(self.port), "127.0.0.1"], capture_output=True)
         shown = subprocess.run(["/usr/bin/ssh-keygen", "-l", "-E", "md5", "-f", "-"], input=seen.stdout,
                                capture_output=True).stdout.decode()
-        self.assertIn(pta.fingerprint_of_mac().lower(), shown)
+        self.assertIn(app.fingerprint_of_mac().lower(), shown)
 
     def test_other_keys_are_refused(self):
         self.assertEqual(self.ssh("ask", "hello", "stranger").returncode, 255)
         self.assertEqual(self.codex()["queued"], [])
 
 
-@unittest.skipUnless(os.access(pta.BUNDLED, os.X_OK), "needs the ChatGPT desktop app")
+@unittest.skipUnless(os.access(app.BUNDLED, os.X_OK), "needs the ChatGPT desktop app")
 class RealCodex(unittest.TestCase):
     """Does the installed Codex still behave the way this project expects?
 
@@ -285,7 +296,7 @@ class RealCodex(unittest.TestCase):
     """
 
     def test_queue_and_read_back(self):
-        home = Path(tempfile.mkdtemp(prefix="press-to-ask-codex-")).resolve()
+        home = Path(tempfile.mkdtemp(prefix="action-button-for-codex-codex-")).resolve()
         self.addCleanup(shutil.rmtree, home, ignore_errors=True)
         codex_home, chat, now = home / ".codex", str(uuid.uuid4()), int(time.time()) - 60
         day = codex_home / "sessions/2026/01/02"
@@ -310,18 +321,18 @@ class RealCodex(unittest.TestCase):
             str(Path.home() / ".codex"))
         wrapper = home / "codex"
         wrapper.write_text("#!/bin/sh\nexport HOME='%s' CODEX_HOME='%s'\nexec /usr/bin/sandbox-exec -p '%s' '%s' \"$@\"\n"
-                           % (home, codex_home, rules, pta.BUNDLED))
+                           % (home, codex_home, rules, app.BUNDLED))
         wrapper.chmod(0o755)
-        root = home / "pta"
+        root = home / "app"
         root.mkdir(mode=0o700)
-        with mock.patch.dict(os.environ, PRESS_TO_ASK_CODEX=str(wrapper), PRESS_TO_ASK_NO_OPEN="1"), \
-                mock.patch.object(pta, "ROOT", root):
-            self.assertEqual(pta.choose_chat("1"), (chat, "two people?"))
-            pta.save(root / "config.json", {"chat": chat, "port": 1})
-            note = {"chat": chat, "asked": now, "text": pta.fingerprint("two people?")}
-            with pta.Server() as server:
-                self.assertEqual(pta.reply_in(pta.matching_turn(server, note)), "$78")
-            self.assertRegex(pta.ask("-- four people?"), pta.TICKET)
+        with mock.patch.dict(os.environ, ACTION_BUTTON_CODEX=str(wrapper), ACTION_BUTTON_NO_OPEN="1"), \
+                mock.patch.object(app, "ROOT", root):
+            self.assertEqual(app.choose_chat("1"), (chat, "two people?"))
+            app.save(root / "config.json", {"chat": chat, "port": 1})
+            note = {"chat": chat, "asked": now, "text": app.fingerprint("two people?")}
+            with app.Server() as server:
+                self.assertEqual(app.reply_in(app.matching_turn(server, note)), "$78")
+            self.assertRegex(app.ask("-- four people?"), app.TICKET)
         with sqlite3.connect(next(codex_home.glob("queue_*.sqlite"))) as db:
             rows = db.execute("select thread_id, payload_json from queued_items").fetchall()
         self.assertEqual([(row[0], json.loads(row[1])["UserInput"]["content"][0]["text"]) for row in rows],

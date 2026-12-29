@@ -1,155 +1,88 @@
-# Press to Ask
+# Action Button for Codex
 
 [简体中文](README.zh-CN.md)
 
-Hold the iPhone Action Button and talk. Your question goes into a Codex chat you already have on your Mac, and the answer pops up over whatever app you're using. ChatGPT never opens on your phone.
+**Press the Action button on your iPhone and talk to Codex on your Mac. The answer appears on top of what you're doing.**
 
-It's one Apple Shortcut and one Python file. There's no iPhone app to build, and no extra account.
+| <img src="docs/film.jpg" width="270" alt="A film is playing on an iPhone. A card at the top shows Codex's answer: All 12 tests passed."> | <img src="docs/page.png" width="270" alt="A web page about Lake Ontario is open on an iPhone. A card at the top shows Codex's answer: Lake Ontario reaches a maximum depth of 244 metres (802 feet)."> |
+|:---:|:---:|
+| Codex runs your tests. The film keeps playing. | Ask while you read. The page stays put. |
 
-![An answer from Codex showing on top of a web page in Safari](docs/demo.png)
+- **You stay in your app.** ChatGPT never opens on your iPhone.
+- **Your video keeps playing** while Codex works and when the answer appears. iOS may pause it while you talk.
+- **You continue a chat you already have,** with the same history, files and permissions as on your Mac.
+- **Long tasks work too.** A ten-minute one came back, even though the iPhone locked itself halfway through.
+- **It's one Apple Shortcut and one Python file.** There's no iPhone app to install.
 
-*A real test: the question was about the [Wikipedia page](https://en.wikipedia.org/wiki/Lake_Ontario) that was open. The answer came back on top of it.*
+## Why it exists
 
-> **Early version.** Community project, not affiliated with OpenAI or Apple.
->
-> Tested on December 28, 2026 with an iPhone 14 Pro (iOS 27.0.1) and a Mac on macOS 27.3. Short questions, a follow-up and a task of about 105 seconds all came back. **Not tested yet:** speaking the question (I typed it), the Action Button itself (that iPhone doesn't have one), and getting the shortcut onto the phone through iCloud (I copied it over by hand).
+OpenAI's shortcuts take you out of what you're doing. *Ask ChatGPT*, *Ask Codex* and *Message Dot* open the ChatGPT app, and none of them can continue an existing Codex chat or bring the answer back. This one does both, in the background.
 
-## Why this exists
+> **Why isn't this built into Codex?** OpenAI hasn't said. Our guess: a task can take minutes, and the answer can't pop up if your iPhone locks in the meantime. This project has the same limit. You see the answer after you unlock, and it's always in the chat on your Mac.
 
-I wanted to ask Codex something in the middle of a video and keep watching. OpenAI's own iPhone shortcuts can't do that yet.
+<details>
+<summary>What the official shortcuts do</summary>
 
-I checked these on December 28, 2026, in ChatGPT for iOS 1.2026.342:
+| Action | What happens |
+|---|---|
+| Ask ChatGPT | Opens ChatGPT with a new chat |
+| Ask Codex | Opens a new Codex chat in ChatGPT |
+| Open Codex | "This action launches the ChatGPT app to open Codex." |
+| Message Dot | [Opens ChatGPT](https://learn.chatgpt.com/docs/dots/channels#create-an-apple-shortcut) to your dot |
+| Speak to ChatGPT Voice, Speak to Codex Voice, Call Dot | Start a live voice call |
 
-| OpenAI's shortcut action | Stays in your current app | Lets you pick an existing Codex chat | Sends the answer back |
-|---|---|---|---|
-| Ask ChatGPT | No | No, only a new chat | No |
-| Ask Codex | No | No, only a new chat | No |
-| Message Dot | [No](https://learn.chatgpt.com/docs/dots/channels#ios-widgets-and-shortcuts) | No, opens your dot | No |
-| Speak to ChatGPT Voice | [One user got it to](https://community.openai.com/t/1442621), with Open When Run off | No | By voice only |
+Checked on December 28, 2026 with ChatGPT for iOS 1.2026.342. One user got *Speak to ChatGPT Voice* to [start without switching apps](https://community.openai.com/t/1442621), but that's a call with ChatGPT, not a message to your Codex chat.
 
-"Speak to Codex Voice" also starts a live call, and it has no chat picker either.
+</details>
 
-**The Mac half already exists.** OpenAI's [`codex queue`](https://learn.chatgpt.com/docs/developer-commands?surface=cli) command sends text to a chat you already have. Nothing on the iPhone uses it, so this project adds the phone half.
+## Set up
 
-**OpenAI knows people want this.** On OpenAI's forum, someone asked for a way to send text from an iOS Shortcut straight into an existing chat. In September 2026, OpenAI Support replied that it would pass the request on, with [no timeline](https://community.openai.com/t/64167/14).
-
-**Short questions used to work.** Since [2023](https://techcrunch.com/2023/06/08/chatgpt-comes-to-ipad-adds-support-for-siri-and-shortcuts/), Ask ChatGPT had taken a prompt and handed the answer back to the shortcut. In December 2026, [one user reported](https://community.openai.com/t/1417107/3) that it now forces the app open. The version I checked no longer has a field for your question.
-
-**iOS isn't what's stopping it.** Apple's design guidelines tell developers to let people use Action Button features ["without leaving their current context"](https://developer.apple.com/design/human-interface-guidelines/action-button).
-
-### Why hasn't OpenAI done it?
-
-OpenAI hasn't said. These are my guesses, most likely first:
-
-- **These actions were built to open the app.** OpenAI's [release notes](https://learn.chatgpt.com/docs/changelog) describe them as ways to open Codex. They never mention asking and answering in place.
-- **Codex tasks are long.** iOS normally gives a background action [up to 30 seconds](https://developer.apple.com/documentation/appintents/longrunningintent). One developer timed the old Ask ChatGPT on an iPhone, and it was [cut off at about 30 seconds](https://github.com/vadimchernets/poly-duo/blob/main/CHANGELOG.md). Codex can take minutes or hours. That explains why the answer doesn't come back, but not why asking has to open the app.
-- **OpenAI wants you to review results in the app.** Approvals, code changes and long answers all live there.
-
-It probably isn't a security rule. An action can require an unlocked phone and still stay in the background.
-
-## Set it up
-
-You need:
-
-- A Mac that stays awake, with the ChatGPT desktop app open and at least one Codex chat
-- Apple's Command Line Tools (`xcode-select --install`)
-- An iPhone with an Action Button. On other iPhones, use Settings > Accessibility > Touch > Back Tap.
-- The same Apple Account on both, with iCloud turned on for Shortcuts
-- Both on the same Wi-Fi, or on a private network such as Tailscale
+You need a Mac that stays awake with the ChatGPT desktop app open, an iPhone with an Action button, and Apple's Command Line Tools (`xcode-select --install`). Use the same Apple Account and the same Wi-Fi on both.
 
 **1. On your Mac**
 
 ```bash
-git clone https://github.com/soso-song/press-to-ask.git
+git clone https://github.com/soso-song/action-button-for-codex.git
 ```
 
 ```bash
-cd press-to-ask && python3 press_to_ask.py install
+cd action-button-for-codex && python3 action_button.py install
 ```
 
-Pick the chat that should answer your phone. A window opens with the shortcut. Click **Add Shortcut**, and iCloud brings it to your iPhone.
+Choose the chat that should answer, then click **Add Shortcut** in the window that opens. iCloud brings it to your iPhone.
 
 **2. On your iPhone**
 
-1. Open Settings > Apps > Shortcuts > Advanced and turn on **Allow Running Scripts**.
-2. In the Shortcuts app, edit **Press to Ask**. In either SSH step, tap the key next to **SSH Key** and choose **Copy Public Key**.
+Go to Settings > Apps > Shortcuts > Advanced and turn on **Allow Running Scripts**. Then edit the shortcut in the Shortcuts app, tap the key next to **SSH Key**, and choose **Copy Public Key**.
 
-**3. Back on your Mac**
+**3. On your Mac**
 
 ```bash
-python3 press_to_ask.py phone
+python3 action_button.py phone
 ```
 
-This reads the key from the clipboard, which your iPhone and Mac share, and prints a fingerprint for step 4. If it can't find the key, paste it in quotes at the end of the command.
+This reads the key from the clipboard your devices share. If they don't share one, send the key to your Mac and paste it in quotes after `phone`.
 
 **4. On your iPhone**
 
-Open Settings > Action Button > Shortcut and choose **Press to Ask**. Hold the button and ask something short.
+Go to Settings > Action Button > Shortcut and choose **Action Button for Codex**. Press and hold the button, then talk.
 
-The first time, iOS asks whether the shortcut may run a script on your Mac, and then shows your Mac's fingerprint. Tap **Connect** only if it matches the one from step 3.
+The first time, tap **Allow**. Then tap **Connect** only if the fingerprint matches the one from step 3.
 
-To test without a phone:
+If something doesn't work, run `python3 action_button.py check`. To change the chat or uninstall, see `python3 action_button.py --help`. To use it away from home, put both devices on Tailscale and run `python3 action_button.py shortcut --host NAME` with your Mac's Tailscale name.
 
-```bash
-python3 press_to_ask.py ask "What is 6 times 7?"
-```
+## Good to know
 
-If something doesn't work, this tells you what to fix:
+- Apple turns your speech into text. Codex gets only that text, not the recording or your screen.
+- Anyone holding your unlocked iPhone can use this, so choose a chat with permissions you're comfortable with. The shortcut is set not to start on a locked iPhone.
+- Your Mac listens on port 22022. It accepts only the iPhone keys you add, and those can only ask and wait for an answer. Don't open that port on your router.
+- When you ask, the ChatGPT app on your Mac switches to that chat.
+- Answers come through `codex app-server`, which [may change without notice](https://learn.chatgpt.com/docs/developer-commands?surface=cli). Run `check` after a ChatGPT update.
 
-```bash
-python3 press_to_ask.py check
-```
+## Tested
 
-Other commands: `chat` picks another chat, `shortcut --host NAME` makes a shortcut for another address such as a Tailscale name, `remove-phones` disconnects every phone, and `uninstall` removes everything from the Mac.
+December 28 and 29, 2026, on an iPhone 14 Pro (iOS 27.0.1) and a Mac (macOS 27.3, ChatGPT 26.1218). Both screenshots are from these tests. That iPhone has no Action button, so the questions were typed and the shortcut was started by hand. In Apple's simulator, pressing the button started the shortcut and the film kept playing, but the simulator can't run the SSH step.
 
-## How it works
+Not tested yet: a real Action button, speaking, an iPhone with a passcode, Tailscale, and getting the shortcut through iCloud.
 
-```text
-iPhone   Action Button > Dictate Text > "ask" over SSH > "wait" over SSH, repeated > show the answer
-Mac      ask  > codex queue        puts your words in the chat, unchanged
-         wait > codex app-server   reads the finished answer, changes nothing
-```
-
-The ChatGPT desktop app runs the question in your chat, with that chat's own model and permissions. The phone waits in 20-second steps, so no single step has to stay connected for a long task.
-
-## Limits
-
-- If your phone is locked when the answer arrives, it may not pop up. In one short test it appeared after I unlocked the phone, but don't count on it. Either way, the answer is in the chat on your Mac.
-- If your phone loses the Mac while it waits, the shortcut stops. The answer is still in the chat.
-- Apple turns your speech into text on the way. The recording itself is not sent to your Mac.
-- Answers show as plain text, so tables look rough.
-- `codex queue` is documented by OpenAI. `codex app-server`, which reads the answer, [may change without notice](https://learn.chatgpt.com/docs/developer-commands?surface=cli). Run `check` after a ChatGPT update.
-
-I also use an iPhone app of my own that sends the original recording and lays out tables. It isn't ready for other people to install, so it isn't here yet.
-
-## Security
-
-- Anyone holding your unlocked iPhone can ask Codex to do whatever the chosen chat is allowed to do. Pick a chat with permissions you're comfortable with.
-- The shortcut is set not to run while your iPhone is locked. Leave it that way.
-- The Mac accepts only the phone keys you add, and those keys can run only `ask` and `wait`. They can't open a shell or forward ports.
-- Don't open the port on your router. Use a private network when you're away from home.
-- Your questions go to OpenAI, as they do when you type them in Codex. This project sends nothing anywhere else. It keeps a fingerprint of each question for two days, not the words.
-
-## When you don't need this
-
-- **You don't mind switching apps.** Use OpenAI's [Codex on mobile](https://learn.chatgpt.com/docs/mobile).
-- **You don't care which chat answers.** [Text your dot](https://learn.chatgpt.com/docs/dots/channels#texting) over iMessage. It's in beta for a limited number of ChatGPT Pro users in the U.S., Canada and Mexico.
-- **You just want a quick answer and don't need your Mac.** Use Apple's [Use Model](https://support.apple.com/en-us/125148) action with ChatGPT.
-
-## Related projects
-
-- [Dot Phone](https://github.com/ErwannMillon/dot-helper) records from the Action Button and shows your dot's short answer in the Dynamic Island. You build it with Xcode.
-- [Landline](https://github.com/darkshadoww/landline) records from the Action Button and passes requests to agents on your Mac, including Codex.
-- [OpenBot](https://github.com/openbot-hub/openbot) is on the App Store and works from the Action Button with its own agents.
-
-## Tests
-
-```bash
-python3 -m unittest discover tests
-```
-
-The tests use temporary folders, a stand-in for Codex, and the real macOS SSH tools on a spare local port. One test runs your installed Codex in an empty, offline sandbox to check that `codex queue` still works the same way.
-
-## License
-
-[MIT](LICENSE)
+<sub>Community project, not affiliated with OpenAI or Apple. Film: [Big Buck Bunny](https://peach.blender.org), © Blender Foundation, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Page: [Lake Ontario](https://en.wikipedia.org/wiki/Lake_Ontario) on Wikipedia, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Code: [MIT](LICENSE).</sub>

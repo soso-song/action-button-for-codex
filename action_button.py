@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Press to Ask: ask one of your Codex chats from the iPhone Action Button.
+"""Action Button for Codex: talk to one of your Codex chats from your iPhone.
 
 The iPhone side is a plain Apple Shortcut. This file is the whole Mac side. It
 runs a small SSH listener that accepts two commands from your phone and nothing
@@ -29,8 +29,8 @@ import uuid
 from pathlib import Path
 
 VERSION = "0.1.0"
-ROOT = Path(os.environ.get("PRESS_TO_ASK_HOME") or Path.home() / ".press-to-ask")
-LABEL = "io.github.press-to-ask"
+ROOT = Path(os.environ.get("ACTION_BUTTON_HOME") or Path.home() / ".action-button-for-codex")
+LABEL = "io.github.action-button-for-codex"
 AGENT = Path.home() / "Library/LaunchAgents" / (LABEL + ".plist")
 CHATGPT = "/Applications/ChatGPT.app"
 BUNDLED = CHATGPT + "/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex"
@@ -40,8 +40,8 @@ MAX_QUESTION = 8000  # bytes
 MAX_ANSWER = 60000  # characters
 HOLD = 20  # seconds one "wait" call stays open, so no step on the phone runs long
 KEEP = 2 * 24 * 3600  # seconds before a ticket is forgotten
-WAITING = "pta-wait"  # tells the shortcut to go round once more
-TICKET = re.compile(r"pta-[0-9a-f]{16}")
+WAITING = "action-button-wait"  # tells the shortcut to go round once more
+TICKET = re.compile(r"action-button-[0-9a-f]{16}")
 KEY_TYPES = ("ssh-ed25519", "ecdsa-sha2-nistp256", "ecdsa-sha2-nistp384",
              "ecdsa-sha2-nistp521", "ssh-rsa")
 
@@ -54,7 +54,7 @@ class Problem(Exception):
 
 def codex():
     # The app and the command must share one version, so prefer the bundled one.
-    for path in (os.environ.get("PRESS_TO_ASK_CODEX"), BUNDLED, shutil.which("codex")):
+    for path in (os.environ.get("ACTION_BUTTON_CODEX"), BUNDLED, shutil.which("codex")):
         if path and os.access(path, os.X_OK):
             return path
     raise Problem("Codex was not found. Install the ChatGPT desktop app and open it once.")
@@ -67,7 +67,7 @@ class Server:
         self.count = 0
         self.proc = subprocess.Popen([codex(), "app-server"], text=True, stdin=subprocess.PIPE,
                                      stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
-        self.call("initialize", {"clientInfo": {"name": "press-to-ask", "version": VERSION}})
+        self.call("initialize", {"clientInfo": {"name": "action-button-for-codex", "version": VERSION}})
         self.send({"method": "initialized"})
         return self
 
@@ -104,7 +104,7 @@ def recent_chats(server, limit=20):
 def open_chat(chat):
     # Codex can leave a queued message waiting while a chat is not loaded. Opening the
     # chat in the background loads it without taking over the screen.
-    if os.environ.get("PRESS_TO_ASK_NO_OPEN"):
+    if os.environ.get("ACTION_BUTTON_NO_OPEN"):
         return
     with contextlib.suppress(OSError, subprocess.SubprocessError):
         subprocess.run(["/usr/bin/open", "-g", "-a", CHATGPT, "codex://threads/" + chat],
@@ -118,7 +118,7 @@ def config():
     try:
         return json.loads((ROOT / "config.json").read_text())
     except (OSError, ValueError):
-        raise Problem("Press to Ask is not set up on this Mac. Run: python3 press_to_ask.py install") from None
+        raise Problem("This Mac is not set up yet. Run: python3 action_button.py install") from None
 
 
 def save(path, data):
@@ -163,7 +163,7 @@ def ask(text):
     if sent.returncode:
         reason = (sent.stderr.strip().splitlines() or ["no reason given"])[-1]
         raise Problem("Codex did not accept the question: " + reason[:200])
-    ticket = "pta-" + secrets.token_hex(8)
+    ticket = "action-button-" + secrets.token_hex(8)
     with tickets() as known:
         known[ticket] = {"asked": asked, "chat": chat, "text": fingerprint(text), "opened": 1}
     open_chat(chat)
@@ -313,15 +313,18 @@ def shortcut(host, port, user):
 
 def make_shortcut(host=None):
     setup = config()
-    host = host or bonjour_name()
-    plain, signed = ROOT / "unsigned.shortcut", ROOT / "Press to Ask.shortcut"
+    setup["host"] = host = host or bonjour_name()
+    save(ROOT / "config.json", setup)
+    plain, fresh, signed = (ROOT / name for name in (
+        "unsigned.shortcut", "signed.shortcut", "Action Button for Codex.shortcut"))
     plain.write_bytes(plistlib.dumps(shortcut(host, setup["port"], getpass.getuser()), fmt=plistlib.FMT_BINARY))
     done = subprocess.run(["/usr/bin/shortcuts", "sign", "--mode", "anyone", "--input", str(plain),
-                           "--output", str(signed)], capture_output=True, text=True)
+                           "--output", str(fresh)], capture_output=True, text=True)
     plain.unlink()
-    if done.returncode or not signed.exists():
+    if done.returncode or not fresh.exists():
         raise Problem("Apple could not sign the shortcut. Check your internet connection, sign in to "
-                      "iCloud, then run: python3 press_to_ask.py shortcut")
+                      "iCloud, then run: python3 action_button.py shortcut")
+    fresh.replace(signed)  # macOS deletes the file it signed a few minutes later, but not a renamed one
     return signed
 
 
@@ -340,7 +343,7 @@ def python():
 
 
 def sshd_config(port):
-    program = ROOT / "press_to_ask.py"
+    program = ROOT / "action_button.py"
     return "\n".join([
         "Port %d" % port,
         'HostKey "%s"' % (ROOT / "host_key"),
@@ -375,11 +378,11 @@ def sshd_config(port):
 def write_files(port, chat):
     ROOT.mkdir(mode=0o700, parents=True, exist_ok=True)
     ROOT.chmod(0o700)
-    program = ROOT / "press_to_ask.py"
+    program = ROOT / "action_button.py"
     if Path(__file__).resolve() != program.resolve():
         shutil.copyfile(__file__, program)
     if not (ROOT / "host_key").exists():
-        subprocess.run(["/usr/bin/ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "press-to-ask",
+        subprocess.run(["/usr/bin/ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "action-button-for-codex",
                         "-f", str(ROOT / "host_key")], check=True)
     phones = ROOT / "phones"
     phones.touch(mode=0o600)
@@ -446,7 +449,7 @@ def choose_chat(wanted=None):
 def install(args):
     chat, name = choose_chat(args.chat)
     if listening(args.port) and not AGENT.exists():
-        raise Problem("Port %d is already in use. Try: python3 press_to_ask.py install --port 22023" % args.port)
+        raise Problem("Port %d is already in use. Try: python3 action_button.py install --port 22023" % args.port)
     write_files(args.port, chat)
     start(args.port)
     print("\nYour phone will talk to: " + name[:70])
@@ -455,9 +458,10 @@ def install(args):
     print("""
 Next:
   1. On this Mac, click Add Shortcut in the window that just opened.
-  2. On your iPhone, open Shortcuts and edit "Press to Ask". In either SSH step,
-     tap the key next to SSH Key and copy the public key.
-  3. Back here, run: python3 press_to_ask.py phone
+  2. On your iPhone, turn on Settings > Apps > Shortcuts > Advanced > Allow Running Scripts.
+     Then edit "Action Button for Codex" in the Shortcuts app. In either SSH step, tap the
+     key next to SSH Key and choose Copy Public Key.
+  3. Back here, run: python3 action_button.py phone
 """)
 
 
@@ -466,6 +470,10 @@ def change_chat(args):
     setup["chat"], name = choose_chat(args.chat)
     save(ROOT / "config.json", setup)
     print("Your phone now talks to: " + name[:70])
+
+
+def hex_pairs(digest):
+    return digest.digest().hex(":")
 
 
 def add_phone(args):
@@ -480,16 +488,22 @@ def add_phone(args):
     except (IndexError, binascii.Error):
         good = False
     if not good:
-        raise Problem("No public key found. Copy it from the SSH step on your iPhone, then run this again,\n"
-                      'or paste it: python3 press_to_ask.py phone "ssh-ed25519 AAAA..."')
+        raise Problem("No public key found on the clipboard. Copy it from the SSH step on your iPhone and try again.\n"
+                      "If your devices don't share a clipboard, send the key to this Mac and paste it in quotes:\n"
+                      '  python3 action_button.py phone "ssh-ed25519 AAAA..."')
     phones = ROOT / "phones"
     known = phones.read_text()
     if body not in known.split():
         with open(phones, "a") as f:
             f.write("restrict %s %s phone\n" % (kind, body))
-    print("""Your iPhone is connected. Set the Action Button to the shortcut "Press to Ask", then try it.
-The first time, your iPhone asks whether to trust this Mac. Tap Connect only if it shows:
-  """ + fingerprint_of_mac())
+    print("""Added this key. Your iPhone shows the same MD5 Hash when you tap the key:
+  %s
+
+Now set the Action Button to the shortcut "Action Button for Codex" and try it. The first time,
+your iPhone asks whether to trust this Mac. Continue only if it shows this fingerprint:
+  %s
+(After a reinstall it warns that the host has changed. The same rule applies.)"""
+          % (hex_pairs(hashlib.md5(raw)), fingerprint_of_mac()))
 
 
 def remove_phones(_):
@@ -529,11 +543,11 @@ def check(_):
             chat = server.call("thread/read", {"threadId": setup["chat"]})["thread"]
             line(True, "Chat: " + " ".join((chat.get("name") or chat.get("preview") or "Untitled").split())[:60])
         except Problem:
-            line(False, "Chat", "It may be archived or deleted. Run: python3 press_to_ask.py chat")
-    line(listening(setup["port"]), "Listener on port %d" % setup["port"], "Run: python3 press_to_ask.py install")
+            line(False, "Chat", "It may be archived or deleted. Run: python3 action_button.py chat")
+    line(listening(setup["port"]), "Listener on port %d" % setup["port"], "Run: python3 action_button.py install")
     count = len((ROOT / "phones").read_text().split("\n")) - 1
-    line(count > 0, "Phones connected: %d" % count, "Run: python3 press_to_ask.py phone")
-    print("  Your phone looks for this Mac at %s" % bonjour_name())
+    line(count > 0, "Phones connected: %d" % count, "Run: python3 action_button.py phone")
+    print("  Your iPhone looks for this Mac at " + setup.get("host", bonjour_name()))
     if failed:
         sys.exit(1)
 
@@ -548,7 +562,7 @@ def uninstall(_):
 
 
 def main():
-    parser = argparse.ArgumentParser(prog="press_to_ask.py", description="Ask a Codex chat from your iPhone.")
+    parser = argparse.ArgumentParser(prog="action_button.py", description="Ask a Codex chat from your iPhone.")
     parser.add_argument("--version", action="version", version=VERSION)
     commands = parser.add_subparsers(dest="command", required=True, metavar="command")
 
