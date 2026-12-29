@@ -9,7 +9,7 @@
 | Codex 在跑测试，片子照常播 | 边看边问，网页还在原处 |
 
 - **不离开当前 App。** 手机上不会打开 ChatGPT。
-- **视频照常播放，** Codex 干活时、答案弹出来时都不会停。你说话的那几秒，iOS 可能会暂停它。
+- **视频照常播放，** Codex 干活时、答案弹出来时都不会停。有些 App 会在你说话的那几秒暂停视频，说完自己接着播。
 - **接着已有的聊天问，** 历史、文件和权限都和 Mac 上一样。
 - **长任务也行。** 我们试过一个十分钟的任务，中途 iPhone 自己锁了屏，解锁后答案就弹了出来。
 - **一条苹果快捷指令，加一个 Python 文件。** 不用装 iPhone App。
@@ -61,13 +61,13 @@ cd action-button-for-codex && python3 action_button.py install
 python3 action_button.py phone
 ```
 
-它会从两台设备共用的剪贴板读取公钥。如果读不到（我们测试时就没读到），就把公钥发到 Mac，加上引号贴在 `phone` 后面。
+它会从两台设备共用的剪贴板读取公钥。如果读不到，就把公钥发到 Mac，加上引号贴在 `phone` 后面。
 
 **4. 在 iPhone 上**
 
 打开「设置 > 操作按钮 > 快捷指令」，选 **Action Button for Codex**。长按按钮，再说出问题。
 
-第一次用时先点「允许」。接着会显示一串指纹，和第 3 步的一致再点「连接」。
+第一次用时，要允许语音识别和运行脚本。接着会显示一串指纹，和第 3 步的一致再点「连接」。
 
 哪里不对，就运行 `python3 action_button.py check`。换聊天或卸载，见 `python3 action_button.py --help`。想出门也能用，就在两台设备上都装 Tailscale，运行 `python3 action_button.py shortcut --host 名称`（填 Mac 的 Tailscale 名称），再给操作按钮选上新生成的快捷指令。
 
@@ -81,8 +81,15 @@ python3 action_button.py phone
 
 ## 测试情况
 
-2026 年 12 月 28 日和 29 日，在 iPhone 14 Pro（iOS 27.0.1）和 Mac（macOS 27.3，ChatGPT 26.1218）上测试，两张截图都来自这次测试。这部 iPhone 没有操作按钮，也没设密码。快捷指令是手动启动的，问题是打字输入的，不是说出来的。十分钟那次测试里，iPhone 自己锁屏后，片子也停了。在苹果的模拟器里，按下按钮能启动快捷指令，片子继续播放，但模拟器不能听写，也跑不了 SSH 这一步。
+2026 年 12 月 28 日和 29 日，在 iPhone 14 Pro（iOS 27.0.1）和 Mac（macOS 27.3，ChatGPT 26.1218）上测试。这部 iPhone 没有操作按钮，也没设密码。快捷指令是手动启动的，问题是打字输入的。两张截图都来自这次测试。
 
-还没测过：真的操作按钮、说话提问、设了密码的 iPhone、Tailscale，以及用 iCloud 同步快捷指令。
+| 测试 | 结果 |
+|---|---|
+| Safari 里的有声短片 | 从头到尾没停过：iPhone 在听时、Codex 干活时、答案弹出来时都没停 |
+| 小红书 App 里的视频 | iPhone 在听时停住，听完自己接着播 |
+| 十分钟的任务，中途 iPhone 锁屏 | 解锁后答案弹出来 |
+| 苹果模拟器里的操作按钮 | 能启动快捷指令。模拟器不能听写，也用不了 SSH |
+
+还没测过：真的操作按钮、说出来的问题、设了密码的 iPhone、Tailscale、共用剪贴板，以及用 iCloud 同步快捷指令。
 
 <sub>社区项目，与 OpenAI、Apple 无关。短片：Big Buck Bunny（有裁剪），© copyright 2008, Blender Foundation / [www.bigbuckbunny.org](https://www.bigbuckbunny.org)，[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)。网页：维基百科 [Lake Ontario](https://en.wikipedia.org/wiki/Lake_Ontario)，[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)。代码：[MIT](LICENSE)。</sub>

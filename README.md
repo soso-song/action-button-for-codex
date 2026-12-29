@@ -9,7 +9,7 @@
 | Codex runs your tests. The film keeps playing. | Ask while you read. The page stays put. |
 
 - **You stay in your app.** ChatGPT never opens on your iPhone.
-- **Your video keeps playing** while Codex works and when the answer appears. iOS may pause it while you talk.
+- **Your video keeps playing** while Codex works and when the answer appears. Some apps pause it for the few seconds you talk, then resume on their own.
 - **You continue a chat you already have,** with the same history, files and permissions as on your Mac.
 - **Long tasks work too.** In a ten-minute test the iPhone locked itself halfway through, and the answer appeared once we unlocked it.
 - **It's one Apple Shortcut and one Python file.** There's no iPhone app to install.
@@ -61,13 +61,13 @@ Go to Settings > Apps > Shortcuts > Advanced and turn on **Allow Running Scripts
 python3 action_button.py phone
 ```
 
-This reads the key from the clipboard your devices share. If that fails, as it did in our test, send the key to your Mac and paste it in quotes after `phone`.
+This reads the key from the clipboard your devices share. If it finds no key, send the key to your Mac and paste it in quotes after `phone`.
 
 **4. On your iPhone**
 
 Go to Settings > Action Button > Shortcut and choose **Action Button for Codex**. Press and hold the button, then talk.
 
-The first time, tap **Allow**. Then tap **Connect** only if the fingerprint matches the one from step 3.
+The first time, allow speech recognition and the script. Then tap **Connect** only if the fingerprint matches the one from step 3.
 
 If something doesn't work, run `python3 action_button.py check`. To change the chat or uninstall, see `python3 action_button.py --help`. To use it away from home, put both devices on Tailscale, run `python3 action_button.py shortcut --host NAME` with your Mac's Tailscale name, and choose the new shortcut for the Action button.
 
@@ -81,8 +81,15 @@ If something doesn't work, run `python3 action_button.py check`. To change the c
 
 ## Tested
 
-December 28 and 29, 2026, on an iPhone 14 Pro (iOS 27.0.1) and a Mac (macOS 27.3, ChatGPT 26.1218). Both screenshots are from these tests. That iPhone has no Action button and no passcode. The shortcut was started by hand, and the questions were typed, not spoken. In the ten-minute test the film stopped when the iPhone locked itself. In Apple's simulator, pressing the button started the shortcut and the film kept playing, but the simulator can't dictate or run the SSH step.
+December 28 and 29, 2026, on an iPhone 14 Pro (iOS 27.0.1) and a Mac (macOS 27.3, ChatGPT 26.1218). That iPhone has no Action button and no passcode. We started the shortcut by hand and typed the questions. Both screenshots are from these tests.
 
-Not tested yet: a real Action button, speaking, an iPhone with a passcode, Tailscale, and getting the shortcut through iCloud.
+| Test | Result |
+|---|---|
+| Film with sound in Safari | Never paused: not while the iPhone listened, not while Codex worked, not when the answer appeared |
+| Video in the rednote app | Paused while the iPhone listened, then resumed on its own |
+| Ten-minute task, iPhone locked halfway | The answer appeared after unlocking |
+| Action button in Apple's simulator | Started the shortcut. The simulator can't dictate or use SSH |
+
+Not tested yet: a real Action button, a spoken question, an iPhone with a passcode, Tailscale, the shared clipboard, and getting the shortcut through iCloud.
 
 <sub>Community project, not affiliated with OpenAI or Apple. Film: Big Buck Bunny (cropped), © copyright 2008, Blender Foundation / [www.bigbuckbunny.org](https://www.bigbuckbunny.org), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Page: [Lake Ontario](https://en.wikipedia.org/wiki/Lake_Ontario) on Wikipedia, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Code: [MIT](LICENSE).</sub>
