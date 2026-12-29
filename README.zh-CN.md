@@ -6,8 +6,8 @@
 
 <table>
 <tr><th width="50%">长按按钮，松手，说话，<br>再点「停止并发送」</th><th width="50%">Codex 做完，<br>回答自己弹出来</th></tr>
-<tr><td align="center"><img src="docs/ask.zh-CN.jpg" width="260" alt="iPhone 正在放视频，顶部的卡片显示「正在录音」，有「取消」和「停止并发送」两个按钮。"></td><td align="center"><img src="docs/answer.zh-CN.jpg" width="260" alt="视频还在放，顶部的卡片显示 Codex 的回答：测试还在用旧函数名 split，临时改用 share 后，12 项全部通过。"></td></tr>
-<tr><td align="center">「我刚改了 tip.py，<br>有测试挂掉吗？」</td><td align="center">Codex 在 Mac 上<br>跑完了测试</td></tr>
+<tr><td align="center"><img src="docs/ask.zh-CN.jpg" width="260" alt="iPhone 正在放视频，顶部的卡片显示「正在录音」，有「取消」和「停止并发送」两个按钮。"></td><td align="center"><img src="docs/answer.zh-CN.jpg" width="260" alt="视频还在放，顶部的卡片显示 Codex 的回答：3D 打印到 48%，还剩 12 小时 15 分；表格列出三家火锅店、能不能网上预约和当前等位。"></td></tr>
+<tr><td align="center">「我的 3D 打印到哪了？<br>附近有什么火锅店开着，<br>能网上预约？」</td><td align="center">Codex 查了打印机，<br>也查了附近的店</td></tr>
 </table>
 
 ## 为什么做这个
@@ -42,6 +42,7 @@ OpenAI 官方的快捷指令 Ask Codex 会把你带进 ChatGPT App，回答也�
 | **做成 App，不只是快捷指令** | 录音时视频可以接着放 |
 | **直接发录音** | 不转文字。人名、代码、中英混说，Codex 听到的就是你说的 |
 | **用你已有的聊天** | 文件夹、历史记录和权限都照旧。再按一次就能追问 |
+| **位置和照片，想带就带** | Codex 能用上你所在的位置，或你刚拍的照片。默认都是关的 |
 | **用 SSH 直连你的 Mac** | 中间没有服务器，不用 API 密钥。iPhone 在你的 Mac 上只能做一件事：往那个聊天里提问 |
 | **分多次等** | iOS 后台一次只能跑约 30 秒。分成很多次等，Codex 做几分钟也没关系 |
 | **给源码，不走 App Store** | 这份 App 是你自己的，想改就让你的 AI 改 |

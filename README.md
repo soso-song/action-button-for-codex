@@ -6,8 +6,8 @@
 
 <table>
 <tr><th width="50%">Hold the button, let go, talk.<br>Tap <i>Stop and Send</i>.</th><th width="50%">The answer appears<br>when Codex is done.</th></tr>
-<tr><td align="center"><img src="docs/ask.jpg" width="260" alt="A video is playing on an iPhone. A card at the top says Recording and has two buttons, Cancel and Stop and Send."></td><td align="center"><img src="docs/answer.jpg" width="260" alt="The video is still playing. A card at the top shows the answer from Codex: Yes, renaming split to share broke the test import. All 12 tests pass when I temporarily restore the old name."></td></tr>
-<tr><td align="center"><i>“I just changed tip.py.<br>Did I break any tests?”</i></td><td align="center">Codex ran the tests<br>on the Mac.</td></tr>
+<tr><td align="center"><img src="docs/ask.jpg" width="260" alt="A video is playing on an iPhone. A card at the top says Recording and has two buttons, Cancel and Stop and Send."></td><td align="center"><img src="docs/answer.jpg" width="260" alt="The video is still playing. A card at the top shows the answer from Codex: the 3D print is 47% done, and a table lists three hot pot places, how to book each one online, and the wait."></td></tr>
+<tr><td align="center"><i>“How's my 3D print going?<br>Any hot pot open near me<br>that I can book online?”</i></td><td align="center">Codex checked the printer<br>and the restaurants.</td></tr>
 </table>
 
 ## Why it exists
@@ -42,6 +42,7 @@ To do it yourself, clone the repo and run `./setup check`. It tells you the next
 | **An app, not just a shortcut** | It can record while your video keeps playing. |
 | **Your voice, not dictation** | Codex hears names, code and mixed languages the way you said them. |
 | **A chat you already use** | Same folder, history and permissions. Press again to follow up. |
+| **Your place and photos, if you like** | Codex can use where you are, or a photo you just took. Both are off until you turn them on. |
 | **Straight to your Mac, over SSH** | No server in between, no API key. The iPhone can do one thing on your Mac: send questions to that chat. |
 | **Many short waits, not one long one** | iOS stops a background step after about 30 seconds. With many short ones, Codex can take minutes. |
 | **Source code, not the App Store** | It's your own copy, and your AI can change it. |

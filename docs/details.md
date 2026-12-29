@@ -27,6 +27,7 @@ We tested on December 29, 2026, with GPT-6.3 Astra and a Mac (macOS 27.3, Xcode 
 | Ask while Codex is busy with something else | 26.1 | The question waited its turn and was answered |
 | Lock the iPhone while an answer is open | 26.1, 27.0 | The answer closed, and the button did nothing until another shortcut had shown a card. We don't know yet whether a real iPhone does this |
 | Send a photo and the location along | 27.0 | Codex read the total on a photographed receipt and named the city |
+| Answers with tables, code, lists and file trees, in English and Chinese | 27.0 | All readable. A very long one is cut, with a note that the rest is in the chat |
 | Tap Cancel | 27.0 | Nothing was sent |
 | Mac can't be reached | 27.0 | Nothing was sent, and the app said why |
 | Set up by an AI that had never seen the project | 27.0 | It got the app running in the simulator with nothing but this repo |
