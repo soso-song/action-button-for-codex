@@ -87,7 +87,7 @@ December 29, 2026, with GPT-6.3 Astra, on a Mac (macOS 27.3, Xcode 27.0, ChatGPT
 | Two short questions in a row | 27.0 | Each answer appeared 5 to 7 seconds after Stop and Send. The second one built on the first |
 | Four-minute task, iPhone locked the whole time | 27.0 | The answer appeared as soon as we unlocked it |
 | Ask while Codex is busy with something else | 26.1 | The question waited its turn and was answered |
-| Lock the iPhone while an answer is open | 26.1, 27.0 | The answer closed, and the button did nothing until we restarted the simulator. We don't know yet whether a real iPhone does this |
+| Lock the iPhone while an answer is open | 26.1, 27.0 | The answer closed, and the button did nothing until another shortcut had shown a card. We don't know yet whether a real iPhone does this |
 | Tap Cancel | 27.0 | Nothing was sent |
 | Mac can't be reached | 27.0 | Nothing was sent, and the app said why |
 | Set up by an AI that had never seen the project | 27.0 | It got the app running in the simulator with nothing but this repo |
