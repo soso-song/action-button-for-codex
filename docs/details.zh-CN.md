@@ -2,16 +2,39 @@
 
 [English](details.md) · [回到 README](../README.zh-CN.md)
 
+## 为什么这样设计
+
+| 做法 | 好处 |
+|---|---|
+| **做成 App，不只是快捷指令** | 录音时视频可以接着放 |
+| **直接发录音** | 不转文字。人名、代码、中英混说，Codex 听到的就是你说的 |
+| **用你已有的聊天** | 文件夹、历史记录和权限都照旧。再长按一次就能追问 |
+| **位置和照片，想带就带** | Codex 能用上你所在的位置，或你刚拍的照片。默认都是关的 |
+| **用 SSH 直连你的 Mac** | 中间没有服务器，不用 API 密钥。iPhone 在你的 Mac 上只能做一件事：往那个聊天里提问 |
+| **分多次等** | iOS 后台一次只能跑约 30 秒。分成很多次等，Codex 做几分钟也没关系 |
+| **给源码，不走 App Store** | 这份 App 是你自己的，想改就让你的 AI 改 |
+
+> **为什么 Codex 自己没有这个功能？** 据我们所知，OpenAI 没说过。我们猜是因为锁屏：一个任务可能要跑几分钟，而锁着的 iPhone 弹不出这种卡片。这个 App 也有同样的限制，所以回答会等你解锁再弹。
+
 ## 使用时
 
+- 每次提问都用那个聊天自己的模型、effort 和速度。在聊天里改了，下一次提问就跟着变。
 - 提问时，Mac 上的 ChatGPT 会切到那个聊天。
 - Codex 在那个聊天里正忙时，你的问题会排队。
 - 回答出来之前，再按按钮没有反应。不想等了，就点灵动岛里的快捷指令，再点停止。
-- 提问时还可以附带你的位置，以及最近 2 分钟的截图和照片。默认都是关的，在 App 的设置里打开。
+- 位置、截图和照片在 App 的设置里打开，只带最近 2 分钟的图。
 - 出门在外应该可以用 [Tailscale](https://tailscale.com)，我们还没试过。
 - `./setup unpair` 断开 iPhone，`./setup uninstall` 删掉它装在 Mac 上的所有东西。
 - 用免费 Apple 账户，App 每次能用 7 天。最后 3 天里 Mac 会自动续期，需要你接上 iPhone 时会提醒。
 - 提问走的是 `codex app-server`，它[可能随时变动](https://learn.chatgpt.com/docs/developer-commands?surface=cli)。哪天更新后坏了，先看 `mac/codex.py`。
+
+## 限制
+
+- Mac 要醒着、开着 ChatGPT App，并且和 iPhone 在同一个网络。
+- 一次只能问一个问题。Codex 需要你批准时，会在 Mac 上等你。
+- 说话时锁了屏，什么都不会发。Codex 工作时锁了屏，回答等你解锁再弹。
+- 锁屏前先点「完成」（README 图里的 Done）。不然按钮可能没反应，要等别的快捷指令弹过一次卡片才恢复。
+- iPhone 解锁时，谁拿着它都能用那个聊天的权限问 Codex。问题会发给 OpenAI，和平时用 Codex 一样。
 
 ## 测过什么
 
@@ -45,3 +68,13 @@
 | Speak to ChatGPT Voice、Speak to Codex Voice、Call Dot | 开始实时语音通话 |
 
 2026 年 12 月 28 日在 ChatGPT iOS 1.2026.342 和上面的链接页面里看到的，其中只实际运行了 Ask ChatGPT。有人让 Speak to ChatGPT Voice [不切换 App 就启动了](https://community.openai.com/t/1442621)，不过那是和 ChatGPT 通话，不是给你的 Codex 聊天发消息。
+
+## 仓库里有什么
+
+```
+setup       只需要运行这一个命令
+iphone/     App，用 SwiftUI 写的
+mac/        Mac 端，用 Python 写的
+docs/       图片和测试结果
+AGENTS.md   给你的 AI 看的安装说明
+```

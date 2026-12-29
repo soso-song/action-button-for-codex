@@ -2,16 +2,39 @@
 
 [简体中文](details.zh-CN.md) · [Back to the README](../README.md)
 
+## Why it's built this way
+
+| We chose | You get |
+|---|---|
+| **An app, not just a shortcut** | It can record while your video keeps playing. |
+| **Your voice, not dictation** | Codex hears names, code and mixed languages the way you said them. |
+| **A chat you already use** | Same folder, history and permissions. Hold the button again to follow up. |
+| **Your place and photos, if you like** | Codex can use where you are, or a photo you just took. Both are off until you turn them on. |
+| **Straight to your Mac, over SSH** | No server in between, no API key. The iPhone can do one thing on your Mac: send questions to that chat. |
+| **Many short waits, not one long one** | iOS stops a background step after about 30 seconds. With many short ones, Codex can take minutes. |
+| **Source code, not the App Store** | It's your own copy, and your AI can change it. |
+
+> **Why isn't this built into Codex?** OpenAI hasn't said, as far as we know. Our guess is the lock screen: a task can take minutes, and this kind of card can't open on a locked iPhone. Our app has the same limit, so the answer waits until you unlock.
+
 ## While you use it
 
+- Every question uses the chat's own model, effort and speed. Change them in the chat, and the next question follows.
 - When you ask, the ChatGPT app on your Mac switches to that chat.
 - If Codex is busy in that chat, your question waits its turn.
 - Until the answer is there, the button does nothing. To give up on a question, tap the shortcut in the Dynamic Island and stop it.
-- You can also send your location, and screenshots or photos from the last 2 minutes. All of it is off until you turn it on in the app's settings.
+- Turn on location, screenshots or photos in the app's settings. Only pictures from the last 2 minutes are sent.
 - Away from home, [Tailscale](https://tailscale.com) should work too, but we haven't tried it.
 - `./setup unpair` cuts the iPhone off. `./setup uninstall` removes everything it put on your Mac.
 - With a free Apple Account, the app works for 7 days at a time. In the last 3 of them your Mac renews it, and tells you if it needs your iPhone.
 - Questions go through `codex app-server`, which [may change without notice](https://learn.chatgpt.com/docs/developer-commands?surface=cli). If an update breaks it, start with `mac/codex.py`.
+
+## Limits
+
+- Your Mac has to be awake, with the ChatGPT app open, on the same network as your iPhone.
+- One question at a time. If Codex needs your approval, it waits for you on the Mac.
+- If the iPhone locks while you talk, nothing is sent. If it locks while Codex works, the answer waits until you unlock.
+- Tap *Done* before you lock the iPhone. Otherwise the button may stay silent until another shortcut has shown a card.
+- Anyone holding your unlocked iPhone can ask Codex too, with that chat's permissions. What you ask goes to OpenAI, like everything in Codex.
 
 ## What we tested
 
@@ -45,3 +68,13 @@ We tested on December 29, 2026, with GPT-6.3 Astra and a Mac (macOS 27.3, Xcode 
 | Speak to ChatGPT Voice, Speak to Codex Voice, Call Dot | Start a live voice call |
 
 We read this on December 28, 2026, in ChatGPT for iOS 1.2026.342 and on the linked pages. We ran only *Ask ChatGPT*. One user got *Speak to ChatGPT Voice* to [start without switching apps](https://community.openai.com/t/1442621), but that's a call with ChatGPT, not a message to your Codex chat.
+
+## What's in this repo
+
+```
+setup       the one command you run
+iphone/     the app, in SwiftUI
+mac/        the Mac side, in Python
+docs/       pictures and test results
+AGENTS.md   the guide your AI follows
+```
