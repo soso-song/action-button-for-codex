@@ -26,32 +26,40 @@ final class AnswerTests: XCTestCase {
 
     func testMarkdownIsShownAndNeverSwallowed() {
         XCTAssertEqual(String(AnswerBody.formatted("**Yes**\nsecond line").characters), "Yes\nsecond line")
-        XCTAssertEqual(String(AnswerColors.tree(tree).characters), tree)
         XCTAssertFalse(AnswerBody.formatted("[]()").characters.isEmpty)
+    }
+
+    @MainActor private func picture(_ text: String, width: CGFloat = 386, scheme: ColorScheme = .light,
+                                    size: DynamicTypeSize = .large) throws -> UIImage {
+        let card = AnswerCard(answer: Answer(id: "a", text: text)).environment(\.colorScheme, scheme).environment(\.dynamicTypeSize, size)
+        let renderer = ImageRenderer(content: card)
+        renderer.proposedSize = ProposedViewSize(width: width, height: nil)
+        return try XCTUnwrap(renderer.uiImage)
+    }
+
+    private var mixed: String {
+        "**Files**\n\n" + tree + "\n\nPriority | Name | What it means\n---|---|---\nHigh | workflow-from-chats | A long description that has to wrap instead of running off the screen."
     }
 
     @MainActor func testAVeryLongAnswerStaysBelowWhatIOSCanShow() throws {
         for (lines, height) in [(3, CGFloat(0)...200), (400, 2400...2700)] {
             let text = (0..<lines).map { "Line \($0) of the answer, with **bold** text" }.joined(separator: "\n\n")
-            let renderer = ImageRenderer(content: AnswerCard(answer: Answer(id: "a", text: text)).environment(\.colorScheme, .dark))
-            renderer.proposedSize = ProposedViewSize(width: 386, height: nil)
-            XCTAssertTrue(height.contains(try XCTUnwrap(renderer.uiImage).size.height), "\(lines) lines")
+            XCTAssertTrue(height.contains(try picture(text).size.height), "\(lines) lines")
         }
     }
 
     @MainActor func testTheCardFitsNarrowScreensAndLargeText() throws {
-        let text = "**Files**\n\n" + tree + "\n\nPriority | Name | What it means\n---|---|---\nHigh | workflow-from-chats | A long description that has to wrap instead of running off the screen."
-        for scheme in [ColorScheme.dark, .light] {
-            for size in [DynamicTypeSize.large, .accessibility2] {
-                for width in [CGFloat(280), 386] {
-                    let card = AnswerCard(answer: Answer(id: "a", text: text)).environment(\.colorScheme, scheme).environment(\.dynamicTypeSize, size)
-                    let renderer = ImageRenderer(content: card)
-                    renderer.proposedSize = ProposedViewSize(width: width, height: nil)
-                    let image = try XCTUnwrap(renderer.uiImage)
-                    XCTAssertEqual(image.size.width, width, accuracy: 1)
-                    XCTAssertGreaterThan(image.size.height, 180)
-                }
+        for size in [DynamicTypeSize.large, .accessibility2] {
+            for width in [CGFloat(280), 386] {
+                let image = try picture(mixed, width: width, size: size)
+                XCTAssertEqual(image.size.width, width, accuracy: 1)
+                XCTAssertGreaterThan(image.size.height, 180)
             }
         }
+    }
+
+    /// iOS does not always tell a card which of the two is on, so there must be nothing to see of it.
+    @MainActor func testTheCardLooksTheSameInLightAndDarkMode() throws {
+        XCTAssertEqual(try picture(mixed, scheme: .light).pngData(), try picture(mixed, scheme: .dark).pngData())
     }
 }
