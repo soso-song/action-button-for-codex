@@ -6,10 +6,7 @@ import UIKit
 /// Everything between "start talking" and "here is the answer". There is one question at a time.
 @MainActor final class VoiceModel: ObservableObject {
     static let shared = VoiceModel()
-    private enum Key {
-        static let chat = "chat"
-        static let ticket = "ticket"
-    }
+    private static let chatKey = "chat"
 
     @Published private(set) var starting = false
     @Published private(set) var recording = false
@@ -40,8 +37,9 @@ import UIKit
         self.pause = pause
         self.giveUp = giveUp
         self.send = send
-        chat = store.string(forKey: Key.chat)
-        // Nothing records when the app has only just started, whatever a card from last time says.
+        chat = store.string(forKey: Self.chatKey)
+        // Nothing records when the app has only just started. Clear away what a crash may have left.
+        try? FileManager.default.removeItem(at: Recorder.file)
         let old = Activity<QuestionActivity>.activities
         Task { for card in old { await card.end(nil, dismissalPolicy: .immediate) } }
     }
@@ -55,7 +53,7 @@ import UIKit
                 return false
             }
             chat = reply.message
-            store.set(chat, forKey: Key.chat)
+            store.set(chat, forKey: Self.chatKey)
             connection = nil
             return true
         } catch {
@@ -92,7 +90,7 @@ import UIKit
         PlaceFinder.shared.start()
         collector = PictureCollector(store: store)
         collector?.start(asked: asked)
-        await activity?.update(.init(state: .init(recording: true), staleDate: nil))
+        await activity?.update(.init(state: .init(since: new.began), staleDate: nil))
     }
 
     func begin(_ new: Turn) {
@@ -142,28 +140,8 @@ import UIKit
         turn.upload = upload
         hideActivity(turn)
         // Covers the upload if the app leaves the screen. The shortcut covers the waiting.
-        background = UIApplication.shared.beginBackgroundTask { [weak self] in
-            Task { @MainActor in self?.endBackground() }
-        }
-        if turn.fromShortcut { store.set(turn.id, forKey: Key.ticket) }
+        background = UIApplication.shared.beginBackgroundTask { [weak self] in self?.endBackground() }
         turn.network = Task { [weak self] in await self?.deliver(turn) }
-    }
-
-    /// If iOS closed the app while the shortcut kept going, carry on with the same question.
-    /// Only its id was kept: no sound, no answer, nothing that could be sent again.
-    func pickUp(_ ticket: String) -> Turn? {
-        guard !ticket.isEmpty, !busy, store.string(forKey: Key.ticket) == ticket else { return nil }
-        let turn = Turn(id: ticket, fromShortcut: true)
-        self.turn = turn
-        turn.submitted()
-        turn.received()
-        waiting = true
-        turn.network = Task { [weak self] in await self?.deliver(turn) }
-        return turn
-    }
-
-    func forget(_ ticket: String) {
-        if store.string(forKey: Key.ticket) == ticket { store.removeObject(forKey: Key.ticket) }
     }
 
     /// The person stopped the shortcut, or iOS dropped it. What the Mac already has stays in the chat.
@@ -197,7 +175,7 @@ import UIKit
                     close(turn, .answer(reply.answer ?? ""))
                     return
                 case "rejected":
-                    close(turn, .problem(reply.message ?? Trouble.lost.localizedDescription))
+                    close(turn, .problem(reply.message ?? Trouble.unsure.localizedDescription))
                     return
                 case "pending":
                     let known = turn.custody == .received
@@ -207,7 +185,7 @@ import UIKit
                     if !known || started.duration(to: .now) >= pause { continue }
                 case "unknown" where reply.missing == true:
                     guard turn.custody != .received, sends < 3 else {
-                        close(turn, .problem((turn.custody == .received ? Trouble.lost : .unsure).localizedDescription))
+                        close(turn, .problem(Trouble.unsure.localizedDescription))
                         return
                     }
                     turn.notSent()
@@ -246,7 +224,6 @@ import UIKit
         hideActivity(turn)
         self.turn = nil
         waiting = false
-        if outcome == .nothing { forget(turn.id) }
         if !turn.fromShortcut, let text = outcome.text {
             if case .answer = outcome { answer = Answer(id: turn.id, text: text) } else { message = text }
         }
@@ -268,9 +245,10 @@ import UIKit
     // The red microphone in the Dynamic Island ---------------------------------------------------
 
     private func showActivity(_ turn: Turn) throws {
-        guard ActivityAuthorizationInfo().areActivitiesEnabled else { throw Trouble.liveActivities }
-        activity = try Activity.request(attributes: QuestionActivity(id: turn.id, start: Date()),
-                                        content: .init(state: .init(recording: false), staleDate: nil))
+        guard let card = try? Activity.request(attributes: QuestionActivity(id: turn.id),
+                                               content: .init(state: .init(), staleDate: nil))
+        else { throw Trouble.liveActivities }
+        activity = card
     }
 
     private func hideActivity(_ turn: Turn) {

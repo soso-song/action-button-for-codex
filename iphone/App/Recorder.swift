@@ -72,6 +72,7 @@ enum MicPath {
     private var lost: (() -> Void)?
     private var active = false
     private let session = AVAudioSession.sharedInstance()
+    static let file = FileManager.default.temporaryDirectory.appending(path: "question.m4a")
 
     var otherAudio: Bool { session.isOtherAudioPlaying || session.secondaryAudioShouldBeSilencedHint }
 
@@ -81,7 +82,7 @@ enum MicPath {
     /// `lost` runs if the recording breaks off, for example because of a phone call.
     func begin(_ path: MicPath, level: @escaping (Double) -> Void, lost: @escaping () -> Void) async throws {
         self.lost = lost
-        let url = FileManager.default.temporaryDirectory.appending(path: "question-\(UUID().uuidString).m4a")
+        let url = Self.file
         var step = "configure"
         do {
             // Whatever is playing stays where it is. Left alone, iOS would move it to the earpiece.
@@ -90,6 +91,7 @@ enum MicPath {
             var options: AVAudioSession.CategoryOptions = path == .alone ? [] : [.mixWithOthers]
             if speaker { options.insert(.defaultToSpeaker) }
             if outputs.contains(.bluetoothA2DP) { options.insert(.allowBluetoothA2DP) }
+            if outputs.contains(.airPlay) { options.insert(.allowAirPlay) }
             try session.setCategory(path == .alone ? .record : .playAndRecord, mode: .default, options: options)
             if path == .capture && speaker {
                 let input = MixedInput(url: url)

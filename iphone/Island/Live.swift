@@ -7,26 +7,26 @@ import WidgetKit
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: QuestionActivity.self) { context in
             HStack {
-                Heading(on: context.state.recording)
+                Heading(on: context.state.since != nil)
                 Spacer()
-                if context.state.recording { Counter(start: context.attributes.start) }
+                if let since = context.state.since { Counter(start: since) }
             }
             .padding(.horizontal, 16).padding(.vertical, 12)
             .activityBackgroundTint(.black.opacity(0.88)).foregroundStyle(.white)
         } dynamicIsland: { context in
             DynamicIsland {
-                DynamicIslandExpandedRegion(.leading) { Heading(on: context.state.recording) }
+                DynamicIslandExpandedRegion(.leading) { Heading(on: context.state.since != nil) }
                 DynamicIslandExpandedRegion(.trailing) {
-                    if context.state.recording { Counter(start: context.attributes.start) }
+                    if let since = context.state.since { Counter(start: since) }
                 }
             } compactLeading: {
-                Microphone(on: context.state.recording)
+                Microphone(on: context.state.since != nil)
             } compactTrailing: {
-                if context.state.recording { Text("REC").font(.caption2.bold()).foregroundStyle(.red) }
+                if context.state.since != nil { Text("REC").font(.caption2.bold()).foregroundStyle(.red) }
             } minimal: {
-                Microphone(on: context.state.recording)
+                Microphone(on: context.state.since != nil)
             }
-            .keylineTint(context.state.recording ? .red : .mint)
+            .keylineTint(context.state.since != nil ? .red : .mint)
         }
     }
 }

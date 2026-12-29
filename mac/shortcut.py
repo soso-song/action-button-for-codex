@@ -37,18 +37,16 @@ def build(bundle, team):
         return {"Value": {"string": "\ufffc", "attachmentsByRange": {"{0, 1}": token["Value"]}},
                 "WFSerializationType": "WFTextTokenString"}
 
-    def when(token, match=None):
+    def when(token, says):
         key = new()
-        test = {"WFCondition": 100} if match is None else {"WFCondition": 4, "WFConditionalActionString": match}
-        add("is.workflow.actions.conditional", GroupingIdentifier=key, WFControlFlowMode=0,
-            WFInput={"Type": "Variable", "Variable": token}, **test)
+        add("is.workflow.actions.conditional", GroupingIdentifier=key, WFControlFlowMode=0, WFCondition=4,
+            WFConditionalActionString=says, WFInput={"Type": "Variable", "Variable": token})
         return key
 
     def end(key):
         add("is.workflow.actions.conditional", GroupingIdentifier=key, WFControlFlowMode=2, UUID=new())
 
     ticket = app("RecordQuestion", "Ticket")
-    sent = when(ticket)  # empty when the recording was cancelled
     loop = new()
     add("is.workflow.actions.repeat.count", GroupingIdentifier=loop, WFControlFlowMode=0, WFRepeatCount=99999)
     state = app("WaitForAnswer", "State", ticket=text(ticket))
@@ -60,7 +58,6 @@ def build(bundle, team):
     add("is.workflow.actions.exit")
     end(ready)
     add("is.workflow.actions.repeat.count", GroupingIdentifier=loop, WFControlFlowMode=2, UUID=new())
-    end(sent)
     return {"WFWorkflowActions": steps, "WFWorkflowClientVersion": "5037.0.19",
             "WFWorkflowMinimumClientVersion": 900, "WFWorkflowMinimumClientVersionString": "900",
             "WFWorkflowIcon": {"WFWorkflowIconGlyphNumber": 59729, "WFWorkflowIconStartColor": 946986751},

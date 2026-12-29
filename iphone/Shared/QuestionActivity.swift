@@ -3,9 +3,8 @@ import Foundation
 
 struct QuestionActivity: ActivityAttributes {
     struct ContentState: Codable, Hashable {
-        /// False for the short moment before the microphone is on.
-        var recording: Bool
+        /// When the microphone went on. Nothing during the short moment before that.
+        var since: Date?
     }
     let id: String
-    let start: Date
 }

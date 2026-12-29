@@ -31,7 +31,7 @@ struct HomeView: View {
         .task(id: phase) {
             guard phase == .active else { return }
             microphone = AVAudioApplication.shared.recordPermission
-            try? Identity.prepare()  // without a key, the check below says what to do
+            _ = try? Identity.prepare()  // without a key, the check below says what to do
             // Until the Mac has let this iPhone in, keep knocking.
             while !Task.isCancelled {
                 if !model.busy, await model.check() { return }

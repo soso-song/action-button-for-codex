@@ -47,8 +47,8 @@ Tell them at the end:
 | "The connection to your Mac broke off" | The Mac was too busy to answer in time. The app keeps trying. Wait a minute |
 | The app no longer opens | Its 7 days are over. `./setup phone` |
 | A question never gets an answer | Open the chat on the Mac. Codex may be waiting there for an approval, or ChatGPT quit in the middle |
-| The button does nothing | It takes one question at a time. Wait for the answer, or close the last one with Done. Then check that a shortcut is chosen in Settings > Action Button |
-| The answer was gone after the iPhone locked | An open answer closes when the iPhone locks. It is still in the chat. In Apple's simulator the button then stayed silent until another shortcut had shown a card. If that happens on a real iPhone, run any other shortcut that shows something, or restart, and tap Done before it locks next time |
+| The button does nothing | It takes one question at a time. Wait for the answer, or close the last one with Done. To give up on a question, tap the shortcut in the Dynamic Island and stop it. Then check that a shortcut is chosen in Settings > Action Button |
+| A card was gone after the iPhone locked | An open card closes when the iPhone locks. An answer is still in the chat, a recording is lost. In Apple's simulator the button then stayed silent until another shortcut had shown a card. If that happens on a real iPhone, run any other shortcut that shows something, or restart, and tap Done before it locks next time |
 | It stopped working after a ChatGPT update | Everything asked of Codex is in `mac/codex.py`. To compare it with the current protocol, run `/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex app-server generate-json-schema --experimental --out DIR` |
 
 ## What it puts on this Mac

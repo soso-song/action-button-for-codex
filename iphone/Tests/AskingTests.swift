@@ -328,26 +328,6 @@ final class ShortcutTests: XCTestCase {
         XCTAssertNil(phone.model.turn)
         XCTAssertNil(run.take("q", unlocked: true))
     }
-
-    @MainActor func testTheSameTicketGoesOnAfterIOSClosedTheApp() async {
-        let first = Phone { call in
-            if call.action == "status" { try await Task.sleep(for: .seconds(60)) }
-            return Phone.pending(call)
-        }
-        _ = first.ask("mine")
-        for _ in 0..<100 where first.calls.isEmpty { await Task.yield() }
-        var calls = [Request]()
-        let model = VoiceModel(store: first.store, pause: .milliseconds(10)) { calls.append($0); return Phone.done($0) }
-        let run = ShortcutRun()
-        let wrong = await run.step("other", model: model, unlocked: { true })
-        XCTAssertEqual(wrong, "end")
-        let step = await run.step("mine", model: model, unlocked: { true })
-        XCTAssertEqual(step, "ready")
-        XCTAssertEqual(run.take("mine", unlocked: true)?.text, "Yes")
-        XCTAssertEqual(calls.map(\.action), ["status"])
-        let again = await run.step("mine", model: model, unlocked: { true })
-        XCTAssertEqual(again, "end")
-    }
 }
 
 final class MicrophoneTests: XCTestCase {

@@ -67,8 +67,8 @@ You can also send screenshots or photos from the last 2 minutes, or where you ar
 ## Good to know
 
 - Your Mac has to be awake, with the ChatGPT app open and on the same network. Away from home, [Tailscale](https://tailscale.com) should work too, but we haven't tried it.
-- It takes one question at a time. Until the answer is there, the button does nothing.
-- Tap Done when you've read the answer. If the iPhone locks first, the answer closes, but it's still in the chat.
+- It takes one question at a time. Until the answer is there, the button does nothing. To give up, tap the shortcut in the Dynamic Island and stop it.
+- If the iPhone locks while you talk, nothing is sent. If it locks with an answer open, the answer closes, but it's still in the chat. Tap Done when you've read it.
 - When you ask, the ChatGPT app on your Mac switches to that chat. If Codex needs your approval, it waits for you there.
 - Your question goes to OpenAI, like everything you ask Codex.
 - Anyone holding your unlocked iPhone can use this, so choose a chat with permissions you're comfortable with. `./setup unpair` cuts the iPhone off.

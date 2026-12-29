@@ -29,7 +29,9 @@ struct RecordQuestion: AudioRecordingIntent, LiveActivityIntent {
         } catch let trouble as Trouble {
             return .result(value: ShortcutRun.shared.explain(trouble.localizedDescription))
         } catch { return .result(value: "") }
-        guard let turn = model.turn else { return .result(value: "") }
+        guard let turn = model.turn else {
+            return .result(value: ShortcutRun.shared.explain(Trouble.interrupted.localizedDescription))
+        }
         let ticket = await ShortcutRun.shared.record(turn, model: model) {
             try await requestConfirmation(
                 actionName: .custom(acceptLabel: "Stop and Send", acceptAlternatives: [], denyLabel: "Cancel", denyAlternatives: []),
@@ -127,7 +129,6 @@ struct ShowAnswer: AppIntent {
     func step(_ ticket: String, model: VoiceModel, slice: Duration = .seconds(12),
               unlocked: @MainActor () -> Bool = { Screen.unlocked }) async -> String {
         let end = ContinuousClock.now.advanced(by: slice)
-        if current == nil, !Task.isCancelled { current = model.pickUp(ticket) }
         guard let turn = current, turn.id == ticket else { return "end" }
         self.model = model
         abandoned?.cancel()
@@ -169,7 +170,6 @@ struct ShowAnswer: AppIntent {
     private func clear() {
         abandoned?.cancel()
         abandoned = nil
-        if let id = current?.id { model?.forget(id) }
         model = nil
         current = nil
     }

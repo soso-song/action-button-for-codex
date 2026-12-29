@@ -87,10 +87,10 @@ enum Connection {
 }
 
 enum Trouble: LocalizedError {
-    case microphone, liveActivities, setup, busy, capture, interrupted, silence, unsure, lost
+    case microphone, liveActivities, setup, busy, capture, interrupted, silence, unsure
     var errorDescription: String? {
         switch self {
-        case .microphone: String(localized: "Allow the microphone for Action Button in Settings.")
+        case .microphone: String(localized: "Open Action Button and allow the microphone.")
         case .liveActivities: String(localized: "Allow Live Activities for Action Button in Settings.")
         case .setup: String(localized: "Open Action Button once to connect it to your Mac.")
         case .busy: String(localized: "The last question is still on its way.")
@@ -98,7 +98,6 @@ enum Trouble: LocalizedError {
         case .interrupted: String(localized: "The recording broke off, so nothing was sent.")
         case .silence: String(localized: "Nothing was recorded, so nothing was sent.")
         case .unsure: String(localized: "The connection broke off while sending. Look in the chat on your Mac before you ask again.")
-        case .lost: String(localized: "Your Mac no longer has this question. Look in the chat before you ask again.")
         }
     }
 

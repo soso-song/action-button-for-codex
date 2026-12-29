@@ -90,16 +90,6 @@
         }
       }
     },
-    "Allow the microphone for Action Button in Settings.": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "请在设置里允许 Action Button 使用麦克风。"
-          }
-        }
-      }
-    },
     "Answer": {
       "localizations": {
         "zh-Hans": {
@@ -206,6 +196,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "没有录到声音，这次没有发送。"
+          }
+        }
+      }
+    },
+    "Open Action Button and allow the microphone.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请打开 Action Button，允许使用麦克风。"
           }
         }
       }
@@ -586,16 +586,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "你的 Mac 还不认识这部 iPhone。请在 Mac 上运行 ./setup phone。"
-          }
-        }
-      }
-    },
-    "Your Mac no longer has this question. Look in the chat before you ask again.": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac 上已经没有这个问题了。再问之前，请先看看聊天。"
           }
         }
       }
