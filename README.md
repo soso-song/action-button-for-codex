@@ -45,7 +45,7 @@ To do it yourself, clone the repo and run `./setup check`. It tells you the next
 |---|---|
 | **An app, not just a shortcut** | It can record while your video keeps playing. |
 | **Your voice, not dictation** | Codex hears names, code and mixed languages the way you said them. |
-| **A chat you already use** | Same folder, history and permissions. Press again to follow up. |
+| **A chat you already use** | Same folder, history and permissions. Hold the button again to follow up. |
 | **Your place and photos, if you like** | Codex can use where you are, or a photo you just took. Both are off until you turn them on. |
 | **Straight to your Mac, over SSH** | No server in between, no API key. The iPhone can do one thing on your Mac: send questions to that chat. |
 | **Many short waits, not one long one** | iOS stops a background step after about 30 seconds. With many short ones, Codex can take minutes. |

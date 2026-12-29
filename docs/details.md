@@ -22,7 +22,7 @@ We tested on December 29, 2026, with GPT-6.3 Astra and a Mac (macOS 27.3, Xcode 
 | Test | iOS | Result |
 |---|---|---|
 | Ask while a video with sound plays in Safari | 27.0 | The video never paused: not while we talked, not while Codex worked, not when the answer appeared |
-| Keep scrolling full-screen videos while Codex works, in a small player app made for this test | 27.0 | The answer appeared on top, and the videos kept playing with sound: 76.2 seconds of film in 76.6 seconds. In an earlier run one stood still because our test player had not loaded enough of it |
+| Keep scrolling full-screen videos while Codex works, in a small player app made for this test | 27.0 | The answer appeared on top, and the videos kept playing with sound: 76.2 seconds of film in 76.6 seconds. In an earlier run one stood still, probably because our test player had not loaded enough of it |
 | Two short questions in a row | 27.0 | Each answer appeared 5 to 15 seconds after Stop and Send. The second one built on the first |
 | Four-minute task, iPhone locked the whole time | 27.0 | The answer appeared as soon as we unlocked it |
 | Ask while Codex is busy with something else | 26.1 | The question waited its turn and was answered |
