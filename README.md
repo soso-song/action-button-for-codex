@@ -12,7 +12,7 @@ It's one Apple Shortcut and one Python file. There's no iPhone app to build, and
 
 > **Early version.** Community project, not affiliated with OpenAI or Apple.
 >
-> Tested on December 28, 2026 with an iPhone 14 Pro (iOS 27.0.1) and a Mac on macOS 27.3. Short questions, a follow-up and a task of about 105 seconds all came back. The questions were typed, and that iPhone has no Action Button, so **speaking and the button itself haven't been tested yet**.
+> Tested on December 28, 2026 with an iPhone 14 Pro (iOS 27.0.1) and a Mac on macOS 27.3. Short questions, a follow-up and a task of about 105 seconds all came back. **Not tested yet:** speaking the question (I typed it), the Action Button itself (that iPhone doesn't have one), and getting the shortcut onto the phone through iCloud (I copied it over by hand).
 
 ## Why this exists
 
