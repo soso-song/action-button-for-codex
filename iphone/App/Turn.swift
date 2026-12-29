@@ -17,7 +17,8 @@ import Foundation
 
     let id: String
     let fromShortcut: Bool
-    let began = Date()
+    /// When the microphone went on.
+    var began = Date()
     var upload: Request?
     private(set) var custody = Custody.notSent
     private(set) var outcome: Outcome?

@@ -394,7 +394,7 @@ final class MicrophoneTests: XCTestCase {
         let yes = await tries(playing: false, [busy, busy], retry: {})
         XCTAssertEqual(yes.0, [.recorder, .recorder, .recorder])
         XCTAssertNil(yes.1)
-        let no = await tries(playing: false, [busy, busy], retry: { throw CancellationError() })
+        let no = await tries(playing: false, [busy, busy], retry: { throw CocoaError(.userCancelled) })
         XCTAssertEqual(no.0.count, 2)
         XCTAssertTrue(no.1 is CancellationError)
     }

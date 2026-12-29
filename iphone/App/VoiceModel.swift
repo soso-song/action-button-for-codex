@@ -76,7 +76,7 @@ import UIKit
         let new = Turn(id: UUID().uuidString.lowercased(), fromShortcut: fromShortcut)
         do {
             // iOS lets an app record in the background only while it shows a Live Activity.
-            if fromShortcut { try showActivity(new) }
+            if fromShortcut { try showActivity(new) } else { try? showActivity(new) }
             try await MicStart.run(otherAudio: { recorder.otherAudio }, retry: retry) { path in
                 try await recorder.begin(path, level: { [weak self] in self?.level = $0 },
                                          lost: { [weak self] in self?.lost(new) })
@@ -86,16 +86,17 @@ import UIKit
             _ = recorder.stop()
             hideActivity(new)
             await new.cleanup?.value
-            throw error is MicFailure ? Trouble.capture : error
+            throw error is Trouble || error is CancellationError ? error : Trouble.capture
         }
         begin(new)
-        if fromShortcut { await activity?.update(.init(state: .init(recording: true), staleDate: nil)) }
         PlaceFinder.shared.start()
         collector = PictureCollector(store: store)
         collector?.start(asked: asked)
+        await activity?.update(.init(state: .init(recording: true), staleDate: nil))
     }
 
     func begin(_ new: Turn) {
+        new.began = Date()
         turn = new
         recording = true
         message = nil

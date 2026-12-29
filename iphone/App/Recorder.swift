@@ -37,7 +37,7 @@ enum MicPath {
             catch let failure as MicFailure {
                 guard failure.step != "file", let retry else { throw failure }
                 try Task.checkCancellation()
-                try await retry()
+                do { try await retry() } catch { throw CancellationError() }
             }
         }
     }
