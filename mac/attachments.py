@@ -4,7 +4,6 @@ They are off until someone turns them on in the iPhone app. Pictures land in a p
 folder, the chat gets only their location, and they are deleted after 30 minutes.
 """
 import base64
-import binascii
 import re
 import shutil
 import time
@@ -20,7 +19,7 @@ def picture(value):
         return None
     try:
         data = base64.b64decode(value, validate=True)
-    except (ValueError, binascii.Error):
+    except ValueError:
         return None
     return data if data.startswith(b"\xff\xd8\xff") and len(data) <= PICTURE else None
 
@@ -44,10 +43,9 @@ def save(root, question, pictures):
             "%s (%s)" % (folder, ", ".join(name for name, _ in found)))
 
 
-def tidy(root, now=None):
+def tidy(root):
     for folder in root.iterdir() if root.is_dir() else ():
-        if NAME.fullmatch(folder.name) and not folder.is_symlink() \
-                and folder.stat().st_mtime < (now or time.time()) - KEEP:
+        if NAME.fullmatch(folder.name) and not folder.is_symlink() and folder.stat().st_mtime < time.time() - KEEP:
             shutil.rmtree(folder, ignore_errors=True)
 
 

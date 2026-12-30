@@ -112,7 +112,7 @@ struct ShowAnswer: AppIntent {
         guard current === question else { return "" }
         model.finish(question.id, send: send)
         // If the recording broke off, there is nothing to send, but there is something to say.
-        guard send, question.stopped || question.outcome?.text != nil else {
+        guard send, question.outcome != .nothing else {
             model.abandon(question)
             clear()
             return ""
@@ -135,7 +135,6 @@ struct ShowAnswer: AppIntent {
               unlocked: @MainActor () -> Bool = { Screen.unlocked }) async -> String {
         let end = ContinuousClock.now.advanced(by: slice)
         guard let question = current, question.id == ticket else { return "end" }
-        self.model = model
         abandoned?.cancel()
         await question.waitForEnd(until: end)
         // On a locked iPhone, iOS closes the card at once and ends the shortcut. Hold the answer until it is unlocked.
@@ -149,8 +148,8 @@ struct ShowAnswer: AppIntent {
             return "end"
         }
         watchForGap(question)
-        if question.canKeepWaiting { return "next" }
-        if question.outcome?.text != nil, !question.dismissed { return unlocked() ? "ready" : "next" }
+        if question.outcome == nil { return "next" }
+        if question.outcome?.text != nil { return unlocked() ? "ready" : "next" }
         clear()
         return "end"
     }

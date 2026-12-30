@@ -34,14 +34,11 @@ def program():
 class Codex:
     """A short-lived connection to Codex."""
 
-    def __init__(self, patience=90):
-        self.patience = patience  # seconds before a silent Codex is given up on
-
     def __enter__(self):
         self.count = 0
         self.proc = subprocess.Popen([program(), "app-server"], stdin=subprocess.PIPE,
                                      stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
-        self.guard = threading.Timer(self.patience, self.proc.kill)
+        self.guard = threading.Timer(90, self.proc.kill)  # seconds before a silent Codex is given up on
         self.guard.daemon = True
         self.guard.start()
         try:
@@ -78,8 +75,6 @@ class Codex:
             return reply["result"]
         raise Problem("Codex stopped unexpectedly. Open the ChatGPT app and try again.")
 
-    # Chats --------------------------------------------------------------------
-
     def chats(self, limit=20):
         rows = self.call("thread/list", limit=limit, sortKey="recency_at", sortDirection="desc")["data"]
         return [(row["id"], title(row)) for row in rows]
@@ -110,8 +105,6 @@ class Codex:
             raise Refused("The chat uses %s, which can't hear recordings. In the ChatGPT app, switch the chat to %s."
                           % (name, " or ".join(name for name, good in hears.values() if good) or "a model that can"))
         return title(thread)
-
-    # Questions ----------------------------------------------------------------
 
     def ask(self, chat, question, parts):
         """Add one message to the chat's queue. `question` marks it so its answer can be found."""
@@ -182,8 +175,6 @@ def title(row):
 
 def open_chat(chat):
     """Load the chat in the background. Codex can leave a question waiting until it is loaded."""
-    if os.environ.get("ACTION_BUTTON_NO_OPEN"):
-        return
     with suppress(OSError, subprocess.SubprocessError):
         subprocess.run(["/usr/bin/open", "-g", "-a", CHATGPT, "codex://threads/" + chat], timeout=8,
                        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

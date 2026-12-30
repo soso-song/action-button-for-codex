@@ -165,7 +165,6 @@ def status(db, question, wait=0):
             if state == "sent" and gone and now - gone > GONE:
                 return finish("Codex no longer has this question. Look in the chat on your Mac." if where == "absent" else
                               "Codex has your question but isn't working on it. Open the chat on your Mac to continue.")
-            # Codex does not look at a chat's queue while the chat is not loaded.
             if where == "stuck" and opened < 4 and now - row["asked"] > 6 * opened:
                 opened += 1
                 open_chat(chat)

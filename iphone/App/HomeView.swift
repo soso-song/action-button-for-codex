@@ -40,8 +40,6 @@ struct HomeView: View {
         }
     }
 
-    // Asking ---------------------------------------------------------------------------------
-
     private var ask: some View {
         VStack(spacing: 14) {
             Button(action: press) {
@@ -87,8 +85,6 @@ struct HomeView: View {
         if model.recording, let question = model.question { return model.finish(question.id, send: true) }
         Task { do { try await model.start() } catch { model.message = Trouble.text(for: error) } }
     }
-
-    // Setting up -------------------------------------------------------------------------------
 
     private var setup: some View {
         VStack(alignment: .leading, spacing: 18) {

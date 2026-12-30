@@ -16,7 +16,6 @@ enum Trouble: LocalizedError {
         }
     }
 
-    /// What to tell the person about a failed call.
     static func text(for error: Error) -> String {
         switch error as? LinkError {
         case .unreachable: String(localized: "Your Mac can't be reached. Check that it is awake and on the same network as this iPhone.")

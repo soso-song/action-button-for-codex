@@ -72,12 +72,7 @@ enum AnswerBlock: Equatable {
         return branch.hasPrefix("├─") || branch.hasPrefix("└─")
     }
 
-    private static func isSeparator(_ cell: String) -> Bool {
-        var dashes = cell[...]
-        if dashes.first == ":" { dashes.removeFirst() }
-        if dashes.last == ":" { dashes.removeLast() }
-        return !dashes.isEmpty && dashes.allSatisfy { $0 == "-" }
-    }
+    private static func isSeparator(_ cell: String) -> Bool { cell.wholeMatch(of: #/:?-+:?/#) != nil }
 
     private static func cellText(_ cell: String) -> String {
         if cell.isEmpty { return "—" }

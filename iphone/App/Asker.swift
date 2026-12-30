@@ -135,7 +135,6 @@ import UIKit
         guard self.question === question, !waiting else { return }
         recording = false
         waiting = true
-        question.submitted()
         question.upload = upload
         hideActivity(question)
         // Covers the upload if the app leaves the screen. The shortcut covers the waiting.
@@ -146,7 +145,6 @@ import UIKit
     /// The person stopped the shortcut, or iOS dropped it. What the Mac already has stays in the chat.
     func abandon(_ question: Question) {
         guard self.question === question else { return }
-        question.dismiss()
         if recording { finish(question.id, send: false) } else { close(question, .nothing) }
     }
 

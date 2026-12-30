@@ -22,8 +22,6 @@ import Foundation
     var upload: Request?
     private(set) var custody = Custody.notSent
     private(set) var outcome: Outcome?
-    private(set) var dismissed = false
-    private(set) var stopped = false
     var network: Task<Void, Never>?
     var cleanup: Task<Void, Never>?
     // Each caller must be able to give up on its own wait without ending anyone else's.
@@ -34,13 +32,9 @@ import Foundation
         self.fromShortcut = fromShortcut
     }
 
-    func submitted() { stopped = true }
     func attempting() { if custody != .received { custody = .uncertain } }
     func notSent() { if custody != .received { custody = .notSent } }
     func received() { custody = .received; upload = nil }
-    func dismiss() { dismissed = true }
-
-    var canKeepWaiting: Bool { !Task.isCancelled && outcome == nil && !dismissed }
 
     func resolve(_ result: Outcome) {
         guard outcome == nil else { return }
@@ -71,7 +65,7 @@ import Foundation
     }
 
     func answer(unlocked: Bool) -> Answer? {
-        guard unlocked, !dismissed, !Task.isCancelled, let text = outcome?.text else { return nil }
+        guard unlocked, !Task.isCancelled, let text = outcome?.text else { return nil }
         return Answer(id: id, text: text)
     }
 }

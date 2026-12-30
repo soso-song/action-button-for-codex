@@ -22,13 +22,6 @@ struct MacLink: Sendable {
     let user: String
     let hostKey: String
 
-    init(hosts: [String], port: Int, user: String, hostKey: String) {
-        self.hosts = hosts
-        self.port = port
-        self.user = user
-        self.hostKey = hostKey
-    }
-
     static func publicKey(of key: Curve25519.Signing.PrivateKey) -> String {
         String(openSSHPublicKey: NIOSSHPrivateKey(ed25519Key: key).publicKey)
     }

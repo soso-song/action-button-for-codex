@@ -31,7 +31,6 @@ struct Place: Encodable, Equatable {
     private var place: Place?
     private var search = UUID()
     private var looking = false
-    var allowed: Bool { status == .authorizedWhenInUse || status == .authorizedAlways }
 
     func askPermission() {
         status = manager.authorizationStatus
@@ -42,7 +41,7 @@ struct Place: Encodable, Equatable {
         stop()
         guard UserDefaults.standard.bool(forKey: Self.key) else { return }
         status = manager.authorizationStatus
-        guard allowed else { return }
+        guard status == .authorizedWhenInUse || status == .authorizedAlways else { return }
         looking = true
         manager.startUpdatingLocation()
     }

@@ -11,7 +11,6 @@ import os
 import plistlib
 import shutil
 import socket
-import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -71,8 +70,8 @@ for line in sys.stdin:
 '''
 
 
-def turn(question, answer=None, status="completed", started=None, ended=True, full=None):
-    now = time.time() if started is None else started
+def turn(question, answer=None, status="completed", ended=True, full=None):
+    now = time.time()
     items = [{"type": "userMessage", "id": "u", "clientId": question},
              {"type": "agentMessage", "id": "c", "phase": "commentary", "text": "Looking into it"}]
     if answer is not None:
@@ -112,12 +111,10 @@ class Case(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.folder = tempfile.mkdtemp()
-        cls.addClassCleanup(shutil.rmtree, cls.folder)
-        file = os.path.join(cls.folder, "voice.m4a")
-        # A short beep would do, but a real voice file is closer to what the iPhone sends.
-        subprocess.run(["/usr/bin/say", "-o", file, "--data-format=aac", "hello"], check=True)
-        cls.voice = Path(file).read_bytes()
+        with tempfile.TemporaryDirectory() as folder:
+            file = Path(folder) / "voice.m4a"
+            subprocess.run(["/usr/bin/say", "-o", str(file), "--data-format=aac", "hello"], check=True)
+            cls.voice = file.read_bytes()
 
     def submit(self, question=None, audio=None, **more):
         question = question or str(uuid.uuid4())

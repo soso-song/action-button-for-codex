@@ -29,8 +29,7 @@ def start():
 
 def stop():
     listener.launchctl("bootout", LABEL)
-    if AGENT.exists():
-        AGENT.unlink()
+    AGENT.unlink(missing_ok=True)
 
 
 def tell(text):

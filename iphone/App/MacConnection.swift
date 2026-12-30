@@ -29,10 +29,9 @@ enum Identity {
     }
 
     /// Writes the public half where `./setup phone` on the Mac picks it up.
-    @discardableResult static func prepare() throws -> String {
+    static func prepare() throws {
         let text = MacLink.publicKey(of: try key(create: true))
         try text.write(to: URL.documentsDirectory.appending(path: "iphone.pub"), atomically: true, encoding: .utf8)
-        return text
     }
 }
 

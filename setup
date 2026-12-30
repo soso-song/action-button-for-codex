@@ -252,9 +252,8 @@ def try_it(args):
 
 
 def call(port, key, request, audio=b""):
-    known = listener.host_key()
     with tempfile.NamedTemporaryFile("w", suffix=".hosts") as hosts:
-        hosts.write("[127.0.0.1]:%d %s\n" % (port, known))
+        hosts.write("[127.0.0.1]:%d %s\n" % (port, listener.host_key()))
         hosts.flush()
         done = subprocess.run(
             ["/usr/bin/ssh", "-F", "/dev/null", "-p", str(port), "-i", str(key), "-o", "IdentitiesOnly=yes",

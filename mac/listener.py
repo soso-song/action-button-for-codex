@@ -4,7 +4,6 @@ It is Apple's own sshd with its own port, its own key and its own list of iPhone
 separate from Remote Login, which can stay off. A phone's key can do one thing: ask Codex.
 """
 import base64
-import binascii
 import json
 import os
 import plistlib
@@ -127,8 +126,7 @@ def launchctl(action, label, *files):
 
 def uninstall():
     launchctl("bootout", LABEL)
-    if AGENT.exists():
-        AGENT.unlink()
+    AGENT.unlink(missing_ok=True)
     if (FOLDER / "config.json").exists():
         shutil.rmtree(FOLDER)
 
@@ -164,7 +162,7 @@ def allow(key, kind):
     try:
         algorithm, body = key.split()[:2]
         good = algorithm == "ssh-ed25519" and base64.b64decode(body, validate=True)[4:15] == b"ssh-ed25519"
-    except (ValueError, binascii.Error):
+    except ValueError:
         good = False
     if not good:
         raise Problem("That is not the iPhone app's public key.")

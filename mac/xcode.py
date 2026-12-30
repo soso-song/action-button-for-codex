@@ -73,7 +73,7 @@ def teams():
 
 
 def devices():
-    """iPhones this Mac knows: [{id, name, model, ready, action_button, developer_mode}]."""
+    """The iPhones this Mac knows."""
     result = ask_json("list", "devices")
     if result is None:
         raise Problem("Xcode's devicectl did not answer. Open Xcode once and try again.")
