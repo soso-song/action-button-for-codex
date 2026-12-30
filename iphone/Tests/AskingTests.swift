@@ -4,14 +4,15 @@ import XCTest
 @testable import ActionButton
 
 /// A Mac that answers from a script. Nothing here uses the network, the microphone or a real chat.
-@MainActor private final class Phone {
+@MainActor final class Phone {
     var calls = [Request]()
     var script: (Request) async throws -> Reply
     let store = UserDefaults(suiteName: UUID().uuidString)!
-    private(set) lazy var model = Asker(store: store, pause: .milliseconds(10), giveUp: .milliseconds(200)) { call in
+    private(set) lazy var courier = Courier(pause: .milliseconds(10), giveUp: .milliseconds(200)) { call in
         self.calls.append(call)
         return try await self.script(call)
     }
+    private(set) lazy var model = Asker(store: store, courier: courier)
     var sent: [Request] { calls.filter { $0.action == "submit" } }
 
     init(_ script: @escaping (Request) async throws -> Reply) { self.script = script }
@@ -417,10 +418,10 @@ final class PictureAndPlaceTests: XCTestCase {
     @MainActor func testAPictureCountsAsSentOnlyOnceTheMacHasIt() async {
         for reachable in [false, true] {
             let store = UserDefaults(suiteName: UUID().uuidString)!
-            let model = Asker(store: store, pause: .milliseconds(10), giveUp: .milliseconds(50)) { call in
+            let model = Asker(store: store, courier: Courier(pause: .milliseconds(10), giveUp: .milliseconds(50)) { call in
                 guard reachable else { throw LinkError.unreachable }
                 return Reply(state: "complete", id: call.id, answer: "Yes")
-            }
+            })
             let collector = PictureCollector(store: store)
             collector.add(.init(id: "screenshot", date: Date(), picture: .init(screen: true, bytes: Data([1]))))
             model.collector = collector

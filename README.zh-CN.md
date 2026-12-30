@@ -14,12 +14,24 @@
 
 <sub>图里的回答是示例。</sub>
 
+## 怎么连的
+
+```mermaid
+flowchart LR
+    W("Apple Watch<br/>（可选）") <--> P("iPhone")
+    P <-- "SSH，中间没有服务器" --> M("你的 Mac")
+    M <--> C("你已有的<br/>Codex 聊天")
+```
+
+录音直接交给 Codex 听，不先转成文字，人名、代码、中英混说都识别得更准。
+
 ## 你需要
 
 - **一台 Mac**：Apple 芯片，macOS 26.6 或更高版本，装好 ChatGPT App 和 [Xcode](https://apps.apple.com/app/xcode/id497799835)
 - **一部 iPhone**：有操作按钮，iOS 26 或更高版本，还有数据线
 - **ChatGPT Plus** 或更高的套餐。只有 GPT-6.3 Astra 听得了录音
 - **一个 Apple 账户**。免费的就行，Mac 会每 7 天自动续一次
+- **可选：一块 Apple Watch**，watchOS 26 或更高版本
 
 ## 安装
 
@@ -33,7 +45,19 @@
 
 ## 为什么做这个
 
-OpenAI 官方的快捷指令 Ask Codex 会把你带进 ChatGPT App，回答也留在那边。这个全程在后台，用的是你已有的聊天，所以能接着追问。录音直接交给 Codex 听，不先转成文字，人名、代码、中英混说都识别得更准。
+OpenAI 官方的快捷指令 Ask Codex 会把你带进 ChatGPT App，回答也留在那边。这个全程在后台，用的是你已有的聊天，所以能接着追问。
+
+## 里面有什么
+
+```
+action-button-for-codex/
+├── iphone/     App 本体：录音、发送、弹出回答
+├── mac/        把问题交给 Codex，再把回答取回来
+├── watch/      可选：在手腕上问，在手腕上看
+├── docs/       限制、设计理由和测试结果
+├── setup       装好这一切的那条命令
+└── AGENTS.md   你的 AI 照着它装
+```
 
 ## 几点说明
 
@@ -42,5 +66,7 @@ OpenAI 官方的快捷指令 Ask Codex 会把你带进 ChatGPT App，回答也�
 - **限制**：Mac 要醒着，开着 ChatGPT App，和 iPhone 在同一个网络。锁屏时，回答等你解锁再弹。iPhone 解锁着时，谁拿着都能用那个聊天的权限提问。
 
 [更多限制、设计理由和测试结果](docs/details.zh-CN.md)
+
+⭐ 觉得有用的话，点个 Star，能让更多人看到。
 
 <sub>与 OpenAI、Apple 无关。视频（有裁剪）：Big Buck Bunny，© copyright 2008, Blender Foundation / [www.bigbuckbunny.org](https://www.bigbuckbunny.org)；Caminandes 3: Llamigos，Blender Foundation。都是 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)。代码：[MIT](LICENSE)。</sub>

@@ -143,14 +143,19 @@ def mac(args):
         print("Run ./setup phone so the app learns the new address.")
 
 
-def choose_phone(wanted, saved):
-    ready = [one for one in xcode.devices() if one["ready"]]
+def choose(flag, wanted, saved):
+    """The iPhone or the Apple Watch to use."""
+    watch = flag == "--watch"
+    ready = [one for one in xcode.devices("appleWatch" if watch else "iPhone") if one["ready"]]
     known = [one for one in ready if (wanted or saved) in (one["id"], one["name"])]
     if known or len(ready) == 1 and not (wanted or saved):
         return (known or ready)[0]
     if ready and not wanted:
-        raise Problem("Ask which iPhone to use, then add --device:\n" + "\n".join(
-            "        --device %s  %s, %s" % (one["id"], one["name"], one["model"]) for one in ready))
+        raise Problem("Ask which %s to use, then add %s:\n" % ("Apple Watch" if watch else "iPhone", flag) + "\n".join(
+            "        %s %s  %s, %s" % (flag, one["id"], one["name"], one["model"]) for one in ready))
+    if watch:
+        raise Problem("The Apple Watch is not ready. Keep it on the wrist, unlocked and near this Mac.\n"
+                      "        It has to be paired with Xcode. AGENTS.md says how. To go on without it, add --no-watch.")
     raise Problem("The iPhone is not ready. Connect it with a cable, unlock it and tap Trust.\n"
                   "        On the iPhone, Settings > Privacy & Security > Developer Mode has to be on.")
 
@@ -168,16 +173,26 @@ def phone(args, renewing=False):
             raise Problem("Ask which signing team to use, then add --team:\n" + "\n".join(
                 "        --team %s  %s%s" % (key, name, " (free)" if free else "") for key, (name, free) in teams.items()))
         team = next(iter(teams))
-    target = choose_phone(args.device, settings.get("device"))
+    target = choose("--device", args.device, settings.get("device"))
     if not target["developer_mode"]:
         raise Problem("On the iPhone, turn on Settings > Privacy & Security > Developer Mode. It restarts once.")
     if target["system"].split(".")[0] in map(str, range(26)):
         raise Problem("This iPhone runs iOS %s. The app needs iOS 26 or later." % target["system"])
+    watch = None
+    if args.watch or args.watch is None and settings.get("watch"):
+        watch = choose("--watch", None if args.watch is True else args.watch, settings.get("watch"))["id"]
     print("Building for %s (%s). The first build takes a few minutes." % (target["name"], target["model"]), flush=True)
-    app = xcode.build(team=team, device=target["id"])
+    app = xcode.build(team=team, device=target["id"], watch=watch)
     xcode.install(target["id"], app)
+    if watch:
+        try:
+            xcode.install(watch, app / "Watch" / "ActionButtonWatch.app", "Apple Watch")
+        except Problem as problem:
+            if renewing:  # nothing is saved, so the next renewal tries again
+                raise
+            print("%s\nThe iPhone has the watch app too: open the Watch app there, find Action Button and tap Install." % problem)
     expires = xcode.profile(app / "embedded.mobileprovision")[1]
-    listener.save(team=team, device=target["id"], expires=expires)
+    listener.save(team=team, device=target["id"], expires=expires, watch=watch)
     renewal.start()
     print("The app is on the iPhone. It opens for %d days, and this Mac renews it before that,\n"
           "whenever the iPhone is connected or on the same Wi-Fi." % round((expires - time.time()) / 86400))
@@ -199,8 +214,11 @@ def renew(_):
         return
     time.sleep(60)  # a Mac that has just woken up needs a moment to find the iPhone
     try:
-        phone(argparse.Namespace(team=None, device=None), renewing=True)
+        phone(argparse.Namespace(team=None, device=None, watch=None), renewing=True)
     except Exception:
+        if 0 < left < 1.5 and settings.get("watch"):  # the iPhone does not wait any longer
+            renewal.tell("Put on your Apple Watch, unlock it and run ./setup phone --watch. Its app is about to stop opening.")
+            return phone(argparse.Namespace(team=None, device=None, watch=False), renewing=True)
         if 0 < left < 1.5:
             renewal.tell("Connect your iPhone and run ./setup phone. The app is about to stop opening.")
         raise
@@ -270,7 +288,7 @@ def unpair(_):
     renewal.stop()
     if listener.settings():
         listener.forget()
-        listener.save(device=None, paired=None, expires=None)
+        listener.save(device=None, paired=None, expires=None, watch=None)
     print("No iPhone can reach this Mac any more.")
 
 
@@ -297,7 +315,9 @@ def main():
     add("mac", mac, chat={"help": "ID or name of the chat that answers"}, port={"type": int, "help": "default %d" % listener.PORT},
         also={"nargs": "*", "metavar": "ADDRESS", "help": "more addresses for this Mac, such as its Tailscale name"})
     add("phone", phone, device={"help": "ID or name, when several iPhones are connected"},
-        team={"help": "signing team, when Xcode has several"})
+        team={"help": "signing team, when Xcode has several"},
+        watch={"nargs": "?", "const": True, "metavar": "ID", "help": "put the watch app on your Apple Watch too"},
+        **{"no-watch": {"dest": "watch", "action": "store_false", "default": None, "help": "leave the watch out again"}})
     add("simulator", simulator)
     add("renew", renew)
     add("try", try_it, question={"nargs": "+"})

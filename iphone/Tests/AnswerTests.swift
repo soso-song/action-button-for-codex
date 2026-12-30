@@ -38,7 +38,7 @@ final class AnswerTests: XCTestCase {
     }
 
     private var mixed: String {
-        "**Files**\n\n" + tree + "\n\nPriority | Name | What it means\n---|---|---\nHigh | workflow-from-chats | A long description that has to wrap instead of running off the screen."
+        "**Files**\n\n" + tree + "\n\nPriority | Name | What it means\n---|---|---\nHigh | a name of some length | A long description that has to wrap instead of running off the screen."
     }
 
     @MainActor func testAVeryLongAnswerStaysBelowWhatIOSCanShow() throws {

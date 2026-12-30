@@ -3,6 +3,7 @@ name: ActionButton
 options:
   deploymentTarget:
     iOS: "26.0"
+    watchOS: "26.0"
   createIntermediateGroups: true
   defaultConfig: Release
 packages:
@@ -25,8 +26,8 @@ settings:
     GENERATE_INFOPLIST_FILE: NO
     SWIFT_EMIT_LOC_STRINGS: YES
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
-targets:
-  ActionButton:
+targetTemplates:
+  iPhone:
     type: application
     platform: iOS
     sources:
@@ -36,8 +37,10 @@ targets:
         type: folder
         buildPhase: resources
       - path: DynamicIsland/QuestionActivity.swift
+      - path: ../watch/Shared/WatchMessage.swift
     settings:
       base:
+        PRODUCT_NAME: ActionButton
         PRODUCT_BUNDLE_IDENTIFIER: "$(BASE_ID)"
     info:
       path: App/Info.plist
@@ -61,6 +64,57 @@ targets:
       - package: swift-nio
         products: [NIOCore, NIOPosix]
       - target: ActionButtonIsland
+targets:
+  ActionButton:
+    templates: [iPhone]
+  ActionButtonWithWatch:  # the same app with the watch app inside. Building it needs watchOS in Xcode
+    templates: [iPhone]
+    dependencies:
+      - target: ActionButtonWatch
+  ActionButtonWatch:
+    type: application
+    platform: watchOS
+    sources:
+      - ../watch/App
+      - ../watch/Shared
+      - App/AnswerBody.swift
+      - App/AnswerBlocks.swift
+      - App/Assets.xcassets
+      - App/InfoPlist.xcstrings
+      - App/Localizable.xcstrings
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "$(BASE_ID).watchkitapp"
+        SKIP_INSTALL: YES
+    info:
+      path: ../watch/App/Info.plist
+      properties:
+        CFBundleDisplayName: Action Button
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSMicrophoneUsageDescription: Records your question while the red microphone is showing.
+        UIBackgroundModes: [audio]
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: "$(BASE_ID)"
+    dependencies:
+      - target: ActionButtonFace
+  ActionButtonFace:
+    type: app-extension
+    platform: watchOS
+    sources: [../watch/Face, ../watch/Shared/StartLink.swift, App/Localizable.xcstrings]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "$(BASE_ID).watchkitapp.face"
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+    info:
+      path: ../watch/Face/Info.plist
+      properties:
+        CFBundleDisplayName: Action Button
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
   ActionButtonIsland:
     type: app-extension
     platform: iOS
@@ -96,3 +150,11 @@ schemes:
         Tests: [test]
     test:
       targets: [Tests]
+  ActionButtonWithWatch:
+    build:
+      targets:
+        ActionButtonWithWatch: all
+  ActionButtonWatch:
+    build:
+      targets:
+        ActionButtonWatch: all

@@ -6,6 +6,7 @@ settings, or the network outside this Mac.
 import base64
 import contextlib
 import getpass
+import importlib.machinery
 import json
 import os
 import plistlib
@@ -451,6 +452,33 @@ class Pairing(Case):
         self.assertEqual(listener.keys(), [])
 
 
+class Renewing(unittest.TestCase):
+    """What happens when a renewal fails, days before the app stops opening."""
+
+    def renew(self, days, **settings):
+        script = importlib.machinery.SourceFileLoader("setup_script", str(REPO / "setup")).load_module()
+        calls = []
+
+        def phone(args, renewing):
+            calls.append(args.watch)
+            if args.watch is None:
+                raise codex.Problem("not reachable")
+        with mock.patch.object(script, "phone", phone), mock.patch.object(script.time, "sleep"), \
+                mock.patch.object(script.renewal, "tell") as tell, mock.patch.object(
+                    listener, "settings", return_value=dict(settings, device="x", expires=time.time() + days * 86400)):
+            try:
+                script.renew(None)
+            except codex.Problem:
+                calls.append("failed")
+        return calls, [call.args[0].split(",")[0] for call in tell.call_args_list]
+
+    def test_it_waits_while_there_is_time_and_then_renews_the_iphone_alone(self):
+        self.assertEqual(self.renew(4, watch="w"), ([], []))
+        self.assertEqual(self.renew(2, watch="w"), ([None, "failed"], []))
+        self.assertEqual(self.renew(1, watch="w"), ([None, False], ["Put on your Apple Watch"]))
+        self.assertEqual(self.renew(1), ([None, "failed"], ["Connect your iPhone and run ./setup phone. The app is about to stop opening."]))
+
+
 class Building(unittest.TestCase):
     def test_the_shortcut_runs_the_apps_three_steps(self):
         steps = shortcut.build("a.b", "TEAMTEAM12")["WFWorkflowActions"]
@@ -479,10 +507,11 @@ class Building(unittest.TestCase):
             hard = {"platform": "iOS", "reality": "physical", "deviceType": "iPhone", "productType": product, "udid": product}
             return {"identifier": "x", "hardwareProperties": dict(hard, **more), "connectionProperties": {}, "deviceProperties": {}}
         rows = [row("iPhone15,2"), row("iPhone16,1"), row("iPhone17,5"), row("iPhone18,1"),
-                row("iPhone18,1", reality="simulated"), row("iPad16,3", deviceType="iPad"), row("Watch7,1", platform="watchOS")]
+                row("iPhone18,1", reality="simulated"), row("iPad16,3", deviceType="iPad"), row("Watch7,1", platform="watchOS", deviceType="appleWatch")]
         with mock.patch.object(xcode, "ask_json", return_value={"devices": rows}):
             self.assertEqual([(phone["id"], phone["action_button"]) for phone in xcode.devices()],
                              [("iPhone15,2", False), ("iPhone16,1", True), ("iPhone17,5", True), ("iPhone18,1", True)])
+            self.assertEqual([watch["id"] for watch in xcode.devices("appleWatch")], ["Watch7,1"])
 
     def test_the_teams_come_from_xcode(self):
         accounts = {"one": [{"teamID": "FREE", "teamName": "Me", "isFreeProvisioningTeam": True}],

@@ -90,6 +90,16 @@
         }
       }
     },
+    "Allow the microphone for Action Button in the watch's Settings.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在手表的设置里允许 Action Button 使用麦克风。"
+          }
+        }
+      }
+    },
     "Answer": {
       "localizations": {
         "zh-Hans": {
@@ -320,6 +330,16 @@
         }
       }
     },
+    "Sending to your Mac": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在发给你的 Mac"
+          }
+        }
+      }
+    },
     "Set up": {
       "localizations": {
         "zh-Hans": {
@@ -376,6 +396,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在准备"
+          }
+        }
+      }
+    },
+    "Starts recording a question.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始录一个问题。"
           }
         }
       }
@@ -446,6 +476,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "麦克风没有启动。请暂停视频或结束通话后再试。"
+          }
+        }
+      }
+    },
+    "The microphone did not start. Try again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麦克风没有启动，请再试一次。"
           }
         }
       }
@@ -560,6 +600,16 @@
         }
       }
     },
+    "You can lower your wrist. Raise it again to see the answer.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可以先放下手腕，再抬起来就能看到回答。"
+          }
+        }
+      }
+    },
     "Your Mac": {
       "localizations": {
         "zh-Hans": {
@@ -586,6 +636,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "你的 Mac 还不认识这部 iPhone。请在 Mac 上运行 ./setup phone。"
+          }
+        }
+      }
+    },
+    "Your iPhone can't be reached. Keep it nearby.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连不上你的 iPhone，请把它放在附近。"
           }
         }
       }

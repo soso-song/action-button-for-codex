@@ -23,6 +23,7 @@
 - If Codex is busy in that chat, your question waits its turn.
 - Until the answer is there, the button does nothing. To give up on a question, tap the shortcut in the Dynamic Island and stop it.
 - Turn on location, screenshots or photos in the app's settings. Only pictures from the last 2 minutes are sent.
+- With the watch app, tap *Ask* on your Apple Watch, talk, then tap *Stop and Send*. On a Series 9, Ultra 2, SE 3 or later, a double tap of thumb and index finger does the same. The recording goes through your iPhone, which can stay in your pocket. An answer that comes within about half a minute should tap your wrist. For a later one, raise your wrist and open the app.
 - Away from home, [Tailscale](https://tailscale.com) should work too, but we haven't tried it.
 - `./setup unpair` cuts the iPhone off. `./setup uninstall` removes everything it put on your Mac.
 - With a free Apple Account, the app works for 7 days at a time. In the last 3 of them your Mac renews it, and tells you if it needs your iPhone.
@@ -38,9 +39,9 @@
 
 ## What we tested
 
-**Not yet:** asking from a real iPhone, headphones, talking over a loud video, video apps from the App Store, and Tailscale. The app grew out of a private one that its author uses every day on an iPhone 17 Pro.
+**Not yet:** asking from a real iPhone, a real Apple Watch, headphones, talking over a loud video, video apps from the App Store, and Tailscale. The app grew out of a private one that its author uses every day on an iPhone 17 Pro.
 
-We tested on December 29, 2026, with GPT-6.3 Astra and a Mac (macOS 27.3, Xcode 27.0, ChatGPT 26.1218). The iPhone was simulated, except where the table says otherwise. We pressed its Action button and played spoken questions into its microphone. The pictures in the README were recorded the same way, but their answers are examples. When we asked for real, Codex did read the progress of a 3D print and find hot pot places nearby. We have not let it book anything.
+We tested on December 29 and 30, 2026, with GPT-6.3 Astra and a Mac (macOS 27.3, Xcode 27.0, ChatGPT 26.1218). The iPhone was simulated, except where the table says otherwise. We pressed its Action button and played spoken questions into its microphone. The pictures in the README were recorded the same way, but their answers are examples. When we asked for real, Codex did read the progress of a 3D print and find hot pot places nearby. We have not let it book anything.
 
 | Test | iOS | Result |
 |---|---|---|
@@ -54,6 +55,9 @@ We tested on December 29, 2026, with GPT-6.3 Astra and a Mac (macOS 27.3, Xcode 
 | Answers with tables, code, lists and file trees, in English and Chinese | 27.0 | All readable. A very long one is cut, with a note that the rest is in the chat |
 | Tap Cancel | 27.0 | Nothing was sent |
 | Mac can't be reached | 27.0 | Nothing was sent, and the app said why |
+| Ask from the watch: a short question, 34 seconds of talking, a follow-up, and Cancel | 27.0, watchOS 27.0 | Every question reached the Mac once, and its answer came back to the watch. Cancel sent nothing |
+| Close the watch app while the question is on its way, and open it again | 27.0, watchOS 27.0 | It went on where it was, and nothing was sent twice |
+| The answer comes while the watch shows its clock | 27.0, watchOS 27.0 | It popped up as a notification. A simulator can't show whether a real watch taps the wrist |
 | Set up by an AI that had never seen the project | 27.0 | It got the app running in the simulator with nothing but this repo |
 | Install on a real iPhone 14 Pro with a free Apple Account | 27.0.1 | Built, signed, installed and paired in less than 2 minutes. That iPhone has no Action button, and we have not asked it anything yet |
 | Renew the app on that iPhone, with the date changed so that 2.5 days were left | 27.0.1 | The Mac's own schedule built and installed it again, good for another 7 days |
@@ -68,13 +72,3 @@ We tested on December 29, 2026, with GPT-6.3 Astra and a Mac (macOS 27.3, Xcode 
 | Speak to ChatGPT Voice, Speak to Codex Voice, Call Dot | Start a live voice call |
 
 We read this on December 28, 2026, in ChatGPT for iOS 1.2026.342 and on the linked pages. We ran only *Ask ChatGPT*. One user got *Speak to ChatGPT Voice* to [start without switching apps](https://community.openai.com/t/1442621), but that's a call with ChatGPT, not a message to your Codex chat.
-
-## What's in this repo
-
-```
-setup       the one command you run
-iphone/     the app, in SwiftUI
-mac/        the Mac side, in Python
-docs/       pictures and test results
-AGENTS.md   the guide your AI follows
-```

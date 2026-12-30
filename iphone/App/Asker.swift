@@ -26,16 +26,11 @@ import UIKit
     private var activity: Activity<QuestionActivity>?
     private var background = UIBackgroundTaskIdentifier.invalid
     private let store: UserDefaults
-    private let pause: Duration
-    private let giveUp: Duration
-    private let send: (Request) async throws -> Reply
+    private let courier: Courier
 
-    init(store: UserDefaults = .standard, pause: Duration = .seconds(2), giveUp: Duration = .seconds(60),
-         send: @escaping (Request) async throws -> Reply = MacConnection.send) {
+    init(store: UserDefaults = .standard, courier: Courier = Courier()) {
         self.store = store
-        self.pause = pause
-        self.giveUp = giveUp
-        self.send = send
+        self.courier = courier
         chat = store.string(forKey: Self.chatKey)
         // Nothing records when the app has only just started. Clear away what a crash may have left.
         try? FileManager.default.removeItem(at: Recorder.file)
@@ -46,7 +41,7 @@ import UIKit
     /// Asks the Mac whether everything works. The first call also makes iOS ask about the local network.
     @discardableResult func check() async -> Bool {
         do {
-            let reply = try await send(Request(action: "probe"))
+            let reply = try await courier.send(Request(action: "probe"))
             guard reply.state == "ready" else {
                 connection = reply.message
                 return false
@@ -148,67 +143,14 @@ import UIKit
         if recording { finish(question.id, send: false) } else { close(question, .nothing) }
     }
 
-    /// The recording is sent again only when it certainly did not arrive. In every other case the
-    /// Mac is asked about the question's id first, so one question never becomes two.
     private func deliver(_ question: Question) async {
-        var failures = 0, sends = 0
-        var failing = ContinuousClock.now  // since when nothing has got through
-        while self.question === question, !Task.isCancelled {
-            let started = ContinuousClock.now
-            let upload = question.custody == .notSent ? question.upload : nil
-            do {
-                if upload != nil {
-                    question.attempting()
-                    sends += 1
-                }
-                let status = Request(action: "status", id: question.id, waitMs: question.custody == .received ? 12_000 : nil)
-                let reply = try await send(upload ?? status)
-                guard self.question === question, !Task.isCancelled else { return }
-                guard reply.id == question.id else { throw LinkError.invalid }
-                failures = 0
-                switch reply.state {
-                case "complete":
-                    arrived(question)
-                    close(question, .answer(reply.answer ?? ""))
-                    return
-                case "rejected":
-                    close(question, .problem(reply.message ?? Trouble.unsure.localizedDescription))
-                    return
-                case "pending":
-                    let known = question.custody == .received
-                    arrived(question)
-                    if question.fromShortcut { endBackground() }
-                    // The Mac has already waited for us. Ask again at once.
-                    if !known || started.duration(to: .now) >= pause { continue }
-                case "unknown" where reply.missing == true:
-                    guard question.custody != .received, sends < 3 else {
-                        close(question, .problem(Trouble.unsure.localizedDescription))
-                        return
-                    }
-                    question.notSent()
-                default:
-                    break
-                }
-            } catch {
-                guard self.question === question, !Task.isCancelled else { return }
-                let unsent = [.unreachable, .wrongMac, .notPaired].contains(error as? LinkError) || error is Trouble
-                if upload != nil && unsent {
-                    question.notSent()
-                    sends -= 1
-                }
-                if failures == 0 { failing = .now }
-                let hopeless = unsent && (error as? LinkError) != .unreachable
-                // Before the Mac has the question, somebody is standing there waiting. After that, patience is free.
-                if hopeless || (question.custody != .received && failing.duration(to: .now) > giveUp) {
-                    close(question, .problem(question.custody == .notSent
-                        ? String(localized: "\(Trouble.text(for: error)) Nothing was sent.")
-                        : Trouble.unsure.localizedDescription))
-                    return
-                }
-                failures = min(4, failures + 1)
-            }
-            do { try await Task.sleep(for: pause * (1 << max(0, failures - 1))) } catch { return }
+        let outcome = await courier.deliver(question) {
+            arrived(question)
+            if question.fromShortcut { endBackground() }
         }
+        guard let outcome else { return }
+        if case .answer = outcome { arrived(question) }
+        close(question, outcome)
     }
 
     private func arrived(_ question: Question) {

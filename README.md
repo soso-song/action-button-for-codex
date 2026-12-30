@@ -14,12 +14,24 @@ Hold the Action button on your iPhone and talk. Codex works on your Mac, and the
 
 <sub>The answers in these pictures are examples.</sub>
 
+## How it works
+
+```mermaid
+flowchart LR
+    W("Apple Watch<br/>(optional)") <--> P("iPhone")
+    P <-- "SSH, no server in between" --> M("your Mac")
+    M <--> C("a Codex chat<br/>you already have")
+```
+
+Codex hears your actual voice, not a transcript, so names, code and mixed languages come across more accurately.
+
 ## You need
 
 - **A Mac** with Apple silicon, macOS 26.6 or later, the ChatGPT app and [Xcode](https://apps.apple.com/app/xcode/id497799835)
 - **An iPhone** with an Action button, iOS 26 or later, and its cable
 - **ChatGPT Plus** or higher. Only GPT-6.3 Astra can hear recordings
 - **An Apple Account.** A free one works; your Mac then renews the app every 7 days
+- **Optional: an Apple Watch** with watchOS 26 or later
 
 ## Set it up
 
@@ -33,7 +45,19 @@ It follows [AGENTS.md](AGENTS.md): it builds the app, puts it on your iPhone and
 
 ## Why it exists
 
-OpenAI's own *Ask Codex* shortcut opens the ChatGPT app and leaves the answer there. This one stays in the background and uses a chat you already have, so you can follow up. Codex hears your actual voice, not a transcript, so names, code and mixed languages come across more accurately.
+OpenAI's own *Ask Codex* shortcut opens the ChatGPT app and leaves the answer there. This one stays in the background and uses a chat you already have, so you can follow up.
+
+## What's inside
+
+```
+action-button-for-codex/
+├── iphone/     the app: records, sends, shows the answer
+├── mac/        hands your question to Codex and brings the answer back
+├── watch/      optional: ask and read from your wrist
+├── docs/       limits, reasons and test results
+├── setup       the one command that installs it all
+└── AGENTS.md   the guide your AI follows
+```
 
 ## Good to know
 
@@ -42,5 +66,7 @@ OpenAI's own *Ask Codex* shortcut opens the ChatGPT app and leaves the answer th
 - **Limits.** Your Mac has to be awake, on the same network, with the ChatGPT app open. A locked iPhone shows the answer once you unlock it. Anyone holding it unlocked can ask too, with that chat's permissions.
 
 [More limits, the reasons behind it, and test results](docs/details.md)
+
+⭐ If it saves you a few taps, a star helps others find it.
 
 <sub>Not affiliated with OpenAI or Apple. Videos, cropped: Big Buck Bunny, © copyright 2008, Blender Foundation / [www.bigbuckbunny.org](https://www.bigbuckbunny.org), and Caminandes 3: Llamigos, Blender Foundation, both [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Code: [MIT](LICENSE).</sub>

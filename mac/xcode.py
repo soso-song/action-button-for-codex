@@ -72,8 +72,8 @@ def teams():
     return sorted(found.values(), key=lambda team: team[2])  # paid teams first
 
 
-def devices():
-    """The iPhones this Mac knows."""
+def devices(kind="iPhone"):
+    """The iPhones this Mac knows, or with "appleWatch" the watches."""
     result = ask_json("list", "devices")
     if result is None:
         raise Problem("Xcode's devicectl did not answer. Open Xcode once and try again.")
@@ -81,10 +81,10 @@ def devices():
     for row in result.get("devices", []):
         hard, link, soft = (row.get(part, {}) for part in
                             ("hardwareProperties", "connectionProperties", "deviceProperties"))
-        if hard.get("platform") != "iOS" or hard.get("reality") != "physical" or hard.get("deviceType") != "iPhone":
+        if hard.get("reality") != "physical" or hard.get("deviceType") != kind:
             continue
         major, minor = (int(part) for part in re.findall(r"\d+", hard.get("productType", "0,0"))[:2])
-        found.append({"id": hard.get("udid") or row["identifier"], "name": soft.get("name", "iPhone"),
+        found.append({"id": hard.get("udid") or row["identifier"], "name": soft.get("name", kind),
                       "model": hard.get("marketingName", ""),
                       # A paired iPhone within reach can read "disconnected" until something needs it.
                       "ready": link.get("pairingState") == "paired" and link.get("tunnelState") != "unavailable",
@@ -110,7 +110,7 @@ def configure(team):
     source = SOURCE if team else TRIAL
     if REPO != source.resolve():  # it is the copy itself that renews the app
         shutil.rmtree(source, ignore_errors=True)
-        for name in ("mac", "iphone"):
+        for name in ("mac", "iphone", "watch"):
             shutil.copytree(REPO / name, source / name, ignore=shutil.ignore_patterns("__pycache__", "xcuserdata"))
         shutil.copy2(REPO / "setup", source / "setup")
     (source / "iphone" / "Local.xcconfig").write_text(
@@ -125,24 +125,28 @@ def configure(team):
     return source / "iphone" / (APP + ".xcodeproj")
 
 
-def build(team=None, device=None, simulator=None):
-    """Returns the finished app. Xcode makes certificates and registers the iPhone by itself."""
-    command = ["/usr/bin/xcodebuild", "-project", configure(team), "-scheme", APP,
+def build(team=None, device=None, simulator=None, watch=None):
+    """Returns the finished app. Xcode makes certificates and registers the devices by itself."""
+    command = ["/usr/bin/xcodebuild", "-project", configure(team),
                "-derivedDataPath", FOLDER / "build", "COMPILER_INDEX_STORE_ENABLE=NO"]
+    app = FOLDER / "build" / "Build" / "Products" / ("Debug-iphonesimulator" if simulator else "Release-iphoneos") / (APP + ".app")
     if simulator:
-        command += ["-configuration", "Debug", "-destination", "platform=iOS Simulator,id=" + simulator, "build"]
+        steps = [["-scheme", APP, "-configuration", "Debug", "-destination", "platform=iOS Simulator,id=" + simulator]]
     else:
-        command += ["-configuration", "Release", "-destination", "platform=iOS,id=" + device,
-                    "-allowProvisioningUpdates", "-allowProvisioningDeviceRegistration", "build"]
+        command += ["-configuration", "Release", "-allowProvisioningUpdates", "-allowProvisioningDeviceRegistration"]
+        steps = [["-scheme", APP + ("WithWatch" if watch else ""), "-destination", "platform=iOS,id=" + device]]
+        if watch:  # built for the watch itself first, which registers it with Apple. On a free account that lasts 7 days
+            steps.insert(0, ["-scheme", APP + "Watch", "-destination", "platform=watchOS,id=" + watch])
+        shutil.rmtree(app, ignore_errors=True)  # it may still hold a watch app from last time
     log = FOLDER / "build.log"
     with open(log, "w") as file, contextlib.nullcontext() if simulator else fresh_profiles(team):
-        done = subprocess.run([str(part) for part in command], stdout=file, stderr=subprocess.STDOUT, timeout=3600)
-        if done.returncode:
-            errors = [line.strip() for line in log.read_text(errors="replace").splitlines() if "error:" in line]
-            raise Problem("Xcode could not build the app. The full log is in %s\n        %s"
-                          % (log, "\n        ".join(dict.fromkeys(errors[:6])) or "It names no error."))
-    kind = "Debug-iphonesimulator" if simulator else "Release-iphoneos"
-    return FOLDER / "build" / "Build" / "Products" / kind / (APP + ".app")
+        for step in steps:
+            done = subprocess.run([str(part) for part in command + step + ["build"]], stdout=file, stderr=subprocess.STDOUT, timeout=3600)
+            if done.returncode:
+                errors = [line.strip() for line in log.read_text(errors="replace").splitlines() if "error:" in line]
+                raise Problem("Xcode could not build the app. The full log is in %s\n        %s"
+                              % (log, "\n        ".join(dict.fromkeys(errors[:6])) or "It names no error."))
+    return app
 
 
 def profile(file):
@@ -162,8 +166,7 @@ def fresh_profiles(team):
     aside = FOLDER / "old-profiles"
     shutil.rmtree(aside, ignore_errors=True)
     aside.mkdir()
-    ours = [file for file in PROFILES.glob("*.mobileprovision")
-            if profile(file)[0] in (bundle(team), bundle(team) + ".island")]
+    ours = [file for file in PROFILES.glob("*.mobileprovision") if (profile(file)[0] or "").startswith(bundle(team))]
     for file in ours:
         shutil.move(str(file), str(aside / file.name))
     try:
@@ -176,10 +179,10 @@ def fresh_profiles(team):
 
 # On the iPhone -------------------------------------------------------------------
 
-def install(device, app):
+def install(device, app, name="iPhone"):
     done = run("/usr/bin/xcrun", "devicectl", "device", "install", "app", "--device", device, app, timeout=300)
     if done.returncode:
-        raise Problem("The iPhone did not accept the app:\n        " + last_lines(done))
+        raise Problem("The %s did not accept the app:\n        %s" % (name, last_lines(done)))
 
 
 def launch(device, team):

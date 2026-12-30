@@ -24,6 +24,7 @@ You are helping someone put this app on their own iPhone and connect it to Codex
    - Tap Add, choose Shortcuts, then Add Shortcut.
    - Open the iPhone's Settings > Action Button, swipe to Shortcut, tap Choose a Shortcut, and pick **Action Button for Codex**.
 7. **The first question.** They press and hold the Action button on the side of the iPhone, let go, tap Allow the first time, talk, and tap Stop and Send. The answer appears on top of whatever is on screen. Finish with `./setup check`.
+8. **An Apple Watch, if they want one.** Tried only in Apple's simulators so far, so say that first. It needs watchOS 26 or later, and Xcode needs watchOS too: `xcodebuild -downloadPlatform watchOS`, another few GB. Pair the watch with this Mac: Xcode > Open Developer Tool > Device Hub, click +, choose Pair Nearby Device, pick the watch and let the person type the code (Xcode 26: Window > Devices and Simulators). On the watch they turn on Settings > Privacy & Security > Developer Mode, which restarts it. Then run `./setup phone --watch` with the watch on the wrist and unlocked. On the watch they open Action Button, tap Ask and allow the microphone. `./setup check` does not look at the watch. `./setup phone --no-watch` leaves it out again.
 
 Tell them at the end:
 
@@ -39,13 +40,14 @@ Tell them at the end:
 
 | What you see | What to do |
 |---|---|
-| Xcode says iOS is not installed | `xcodebuild -downloadPlatform iOS` |
+| Xcode says iOS or watchOS is not installed | `xcodebuild -downloadPlatform iOS`, or `watchOS` |
 | Xcode has several teams, or several iPhones are within reach | Ask which one, then add `--team` or `--device` as the message shows |
 | "maximum App ID limit" or "maximum number of apps" | Limits of a free account: 10 new app IDs in 7 days, and 3 apps on an iPhone. Wait, or delete an app |
 | "Your Mac can't be reached" on the iPhone | The Mac is asleep, on another network or behind a VPN, or the app may not use the local network (iPhone Settings > Apps > Action Button). If the Mac has a new name, or another port (`./setup mac --port N`), run `./setup phone` |
 | "Your Mac doesn't know this iPhone yet" | `./setup phone` |
 | "The connection to your Mac broke off" | The Mac was too busy to answer in time. The app keeps trying. Wait a minute |
 | The app no longer opens | Its 7 days are over. `./setup phone` |
+| The watch says the iPhone can't be reached | Open Action Button on the iPhone once, and keep the two close together |
 | A question never gets an answer | Open the chat on the Mac. Codex may be waiting there for an approval, or ChatGPT quit in the middle |
 | The button does nothing | It takes one question at a time. Wait for the answer, or close the last one with Done. To give up on a question, tap the shortcut in the Dynamic Island and stop it. Then check that a shortcut is chosen in Settings > Action Button |
 | A card was gone after the iPhone locked | An open card closes when the iPhone locks. An answer is still in the chat, a recording is lost. In Apple's simulator the button then stayed silent until another shortcut had shown a card. If that happens on a real iPhone, run any other shortcut that shows something, or restart, and tap Done before it locks next time |
@@ -57,7 +59,7 @@ Tell them at the end:
 - Two launch agents, `io.github.action-button-for-codex` and `io.github.action-button-for-codex.renew`
 - A simulated iPhone named Action Button, if you ran `./setup simulator`
 
-`./setup uninstall` removes all of it. The person deletes the app and the shortcut on the iPhone.
+`./setup uninstall` removes all of it. Xcode keeps the signing certificate it made, as for any app. The person deletes the app and the shortcut on the iPhone.
 
 ## Changing the code
 
@@ -75,20 +77,27 @@ mac/                       what runs on the Mac. Python 3.9 and its standard lib
   tests.py                 tests for this folder
 iphone/                    what runs on the iPhone. SwiftUI, iOS 26 or later
   App/Shortcut.swift       the shortcut's three steps: record, wait, show
-  App/Asker.swift          records a question, sends it, waits for the answer
+  App/Asker.swift          records a question and keeps track of it
+  App/Courier.swift        takes a question to the Mac and waits for the answer
   App/Question.swift       one question and its answer
   App/Recorder.swift       starts the microphone without stopping a video
   App/MixingRecorder.swift the recorder it uses while the iPhone's own speaker is playing
   App/MacConnection.swift  what is said to the Mac, and this iPhone's key
   App/SSH.swift            the connection that carries it
-  App/AnswerCard.swift     how an answer looks
+  App/AnswerCard.swift     the card with the answer. Its text is in AnswerBody.swift
   App/RecentPictures.swift optional photos and screenshots
   App/Location.swift       optional location
+  App/WatchRelay.swift     passes a question from the watch on to the Mac
   App/Trouble.swift        what can go wrong, in the words people read
   App/HomeView.swift       the app's own screen. Its settings are in SettingsView.swift
   DynamicIsland/           the red microphone in the Dynamic Island
   Tests/                   tests for this folder
   project.yml              describes the Xcode project
+watch/                     what runs on the Apple Watch, for ./setup phone --watch
+  App/WatchAsker.swift     records a question, hands it to the iPhone, waits for the answer
+  App/WatchApp.swift       the screens
+  Face/                    the button for the watch face
+  Shared/                  what the watch and the iPhone say to each other
 docs/                      pictures, test results and details for people
 ```
 
