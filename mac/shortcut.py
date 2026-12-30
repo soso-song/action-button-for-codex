@@ -69,9 +69,10 @@ def signed(bundle, team):
     with tempfile.TemporaryDirectory() as folder:
         plain, result = Path(folder) / "plain.shortcut", Path(folder) / "signed.shortcut"
         plain.write_bytes(plistlib.dumps(build(bundle, team), fmt=plistlib.FMT_BINARY))
-        done = subprocess.run(["/usr/bin/shortcuts", "sign", "--mode", "anyone", "--input", str(plain),
-                               "--output", str(result)], capture_output=True, text=True)
-        if done.returncode or not result.exists():
-            raise Problem("Apple could not sign the shortcut. Check the internet connection, sign in to iCloud on this "
-                          "Mac, and try again.\n        " + done.stderr.strip()[-300:])
-        return result.read_bytes()
+        for _ in range(3):  # Apple's service fails about one time in six
+            done = subprocess.run(["/usr/bin/shortcuts", "sign", "--mode", "anyone", "--input", str(plain),
+                                   "--output", str(result)], capture_output=True, text=True)
+            if not done.returncode and result.exists():
+                return result.read_bytes()
+        raise Problem("Apple could not sign the shortcut. Check the internet connection, sign in to iCloud on this "
+                      "Mac, and try again.\n        " + done.stderr.strip()[-300:])

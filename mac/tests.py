@@ -491,6 +491,20 @@ class Building(unittest.TestCase):
         self.assertEqual({step["WFWorkflowActionParameters"]["AppIntentDescriptor"]["TeamIdentifier"]
                           for step in steps if "AppIntentDescriptor" in step["WFWorkflowActionParameters"]}, {"TEAMTEAM12"})
 
+    def test_a_hiccup_while_signing_is_tried_again(self):
+        tries = []
+
+        def run(command, **_):
+            tries.append(command)
+            if len(tries) == 2:
+                Path(command[-1]).write_bytes(b"signed")
+            return subprocess.CompletedProcess(command, len(tries) != 2, "", "error 500")
+        with mock.patch.object(shortcut.subprocess, "run", run):
+            self.assertEqual(shortcut.signed("a.b", "TEAM"), b"signed")
+            with self.assertRaises(codex.Problem):
+                shortcut.signed("a.b", "TEAM")
+        self.assertEqual(len(tries), 5)
+
     def test_a_missing_xcode_and_an_unused_one_are_told_apart(self):
         broken = subprocess.CompletedProcess([], 1, "", "")
         for installed, words in ((False, "^Install Xcode"), (True, "sudo xcode-select")):
