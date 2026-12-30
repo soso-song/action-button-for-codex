@@ -16,12 +16,7 @@ Hold the Action button on your iPhone and talk. Codex works on your Mac, and the
 
 ## How it works
 
-```mermaid
-flowchart LR
-    W("Apple Watch<br/>(optional)") <--> P("iPhone")
-    P <-- "SSH, no server in between" --> M("your Mac")
-    M <--> C("a Codex chat<br/>you already have")
-```
+![Apple Watch (optional), iPhone, your Mac and Codex in a row. The iPhone reaches the Mac over SSH, with no server in between. Codex answers in a chat you already have.](docs/how-it-works.svg)
 
 Codex hears your actual voice, not a transcript, so names, code and mixed languages come across more accurately.
 

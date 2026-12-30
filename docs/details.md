@@ -55,7 +55,8 @@ We tested on December 29 and 30, 2026, with GPT-6.3 Astra and a Mac (macOS 27.3,
 | Answers with tables, code, lists and file trees, in English and Chinese | 27.0 | All readable. A very long one is cut, with a note that the rest is in the chat |
 | Tap Cancel | 27.0 | Nothing was sent |
 | Mac can't be reached | 27.0 | Nothing was sent, and the app said why |
-| Ask from the watch: a short question, 34 seconds of talking, a follow-up, and Cancel | 27.0, watchOS 27.0 | Every question reached the Mac once, and its answer came back to the watch. Cancel sent nothing |
+| Ask from the watch: a short question, a 34-second recording, a follow-up, and Cancel, with a stand-in for Codex | 27.0, watchOS 27.0 | Every question reached the Mac once, and its answer came back to the watch. Cancel sent nothing |
+| Ask the real Codex from the watch | 27.0, watchOS 27.0 | The answer to a short question was on the watch 19 seconds after Stop and Send |
 | Close the watch app while the question is on its way, and open it again | 27.0, watchOS 27.0 | It went on where it was, and nothing was sent twice |
 | The answer comes while the watch shows its clock | 27.0, watchOS 27.0 | It popped up as a notification. A simulator can't show whether a real watch taps the wrist |
 | Set up by an AI that had never seen the project | 27.0 | It got the app running in the simulator with nothing but this repo |

@@ -16,12 +16,7 @@
 
 ## 怎么连的
 
-```mermaid
-flowchart LR
-    W("Apple Watch<br/>（可选）") <--> P("iPhone")
-    P <-- "SSH，中间没有服务器" --> M("你的 Mac")
-    M <--> C("你已有的<br/>Codex 聊天")
-```
+![从左到右：Apple Watch（可选）、iPhone、你的 Mac、Codex。iPhone 用 SSH 直连 Mac，中间没有服务器，Codex 在你已有的聊天里回答。](docs/how-it-works.zh-CN.svg)
 
 录音直接交给 Codex 听，不先转成文字，人名、代码、中英混说都识别得更准。
 
