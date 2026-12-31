@@ -1,7 +1,8 @@
 """Tests for this folder. Run with: python3 mac/tests.py
 
-Everything happens in temporary folders. No test touches your chats, your
-settings, or the network outside this Mac.
+Everything happens in temporary folders. No test touches your chats or the
+network outside this Mac. One reads your settings, to see that none of them
+got into this folder.
 """
 import base64
 import contextlib
@@ -479,6 +480,22 @@ class Renewing(unittest.TestCase):
         self.assertEqual(self.renew(2, watch="w"), ([None, "failed"], []))
         self.assertEqual(self.renew(1, watch="w"), ([None, False], ["Put on your Apple Watch"]))
         self.assertEqual(self.renew(1), ([None, "failed"], ["Connect your iPhone and run ./setup phone. The app is about to stop opening."]))
+
+
+class Publishing(unittest.TestCase):
+    """What belongs to one person stays in ~/.action-button-for-codex, so this folder can be pushed as it is."""
+
+    def test_nothing_of_yours_is_in_the_repo(self):
+        listed = subprocess.run(["/usr/bin/git", "-C", str(REPO), "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+                                capture_output=True)
+        if listed.returncode:
+            self.skipTest("this is not a Git clone")
+        settings = listener.settings()
+        yours = {str(Path.home()), listener.bonjour_name(), *settings.get("also", []), *(team[0] for team in xcode.teams()),
+                 *(settings.get(key) for key in ("chat", "team", "device", "watch", "simulator"))} - {None, ""}
+        files = [REPO / name for name in listed.stdout.decode().split("\0") if name]
+        found = ["%s has %s" % (file.name, word) for file in files if file.is_file() for word in yours if word.encode() in file.read_bytes()]
+        self.assertEqual(found, [])
 
 
 class Building(unittest.TestCase):

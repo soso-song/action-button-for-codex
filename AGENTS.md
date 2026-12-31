@@ -56,7 +56,7 @@ Tell them at the end:
 
 ## What it puts on this Mac
 
-- `~/.action-button-for-codex`: settings, keys, the answers of the last 2 days, and the build. Recordings are not kept there.
+- `~/.action-button-for-codex`: settings, keys, the answers of the last 2 days, and the build. Recordings are not kept there. Everything that belongs to one person is in its `config.json`: the chat, the port, more addresses of this Mac, the signing team, the iPhone and the watch. `./setup` writes it, and builds both the app and the shortcut from it
 - Two launch agents, `io.github.action-button-for-codex` and `io.github.action-button-for-codex.renew`
 - A simulated iPhone named Action Button, if you ran `./setup simulator`
 
@@ -102,7 +102,7 @@ watch/                     what runs on the Apple Watch, for ./setup phone --wat
 docs/                      pictures, test results and details for people
 ```
 
-- `./setup phone` and `./setup simulator` build from a copy, so nothing personal ends up in this folder. Keep it that way.
+- `./setup phone` and `./setup simulator` build from a copy, so nothing personal ends up in this folder, and any change here can be pushed. Keep it that way. The tests fail if something of yours did get in, such as a team chosen in Xcode's own window.
 - Rules to keep: only Stop and Send may send a recording. A question keeps its ID and is added to the chat at most once. An answer is shown only for the question it belongs to.
 - Run the tests after a change. They use no real chat and no microphone:
   ```
