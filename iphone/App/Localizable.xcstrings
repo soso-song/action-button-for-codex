@@ -460,22 +460,12 @@
         }
       }
     },
-    "The microphone did not start, so nothing was sent. Pause the video or end the call, then try again.": {
+    "The microphone did not start, so nothing was sent. Press again.": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "麦克风没有启动，这次没有发送。请暂停视频或结束通话后再试。"
-          }
-        }
-      }
-    },
-    "The microphone did not start. Pause the video or end the call, then try again.": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "麦克风没有启动。请暂停视频或结束通话后再试。"
+            "value": "麦克风没有启动，这次没有发送。请再按一次。"
           }
         }
       }
@@ -546,16 +536,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "想换聊天，请在 Mac 上运行 ./setup mac --chat 聊天名。"
-          }
-        }
-      }
-    },
-    "Try Again": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "再试一次"
           }
         }
       }

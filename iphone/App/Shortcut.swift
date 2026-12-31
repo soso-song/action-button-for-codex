@@ -21,11 +21,7 @@ struct RecordQuestion: AudioRecordingIntent, LiveActivityIntent {
             return .result(value: inApp ? ShortcutRun.shared.explain(Trouble.busy.localizedDescription) : "")
         }
         do {
-            try await model.start(fromShortcut: true) {
-                try await requestConfirmation(
-                    actionName: buttons(String(localized: "Try Again")),
-                    dialog: .init(stringLiteral: String(localized: "The microphone did not start. Pause the video or end the call, then try again.")))
-            }
+            try await model.start(fromShortcut: true)
         } catch let trouble as Trouble {
             return .result(value: ShortcutRun.shared.explain(trouble.localizedDescription))
         } catch { return .result(value: "") }

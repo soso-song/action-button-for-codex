@@ -9,7 +9,7 @@ enum Trouble: LocalizedError {
         case .liveActivities: String(localized: "Allow Live Activities for Action Button in Settings.")
         case .setup: String(localized: "Open Action Button once to connect it to your Mac.")
         case .busy: String(localized: "The last question is still on its way.")
-        case .capture: String(localized: "The microphone did not start, so nothing was sent. Pause the video or end the call, then try again.")
+        case .capture: String(localized: "The microphone did not start, so nothing was sent. Press again.")
         case .interrupted: String(localized: "The recording broke off, so nothing was sent.")
         case .silence: String(localized: "Nothing was recorded, so nothing was sent.")
         case .unsure: String(localized: "The connection broke off while sending. Look in the chat on your Mac before you ask again.")

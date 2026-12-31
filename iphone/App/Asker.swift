@@ -58,7 +58,7 @@ import UIKit
 
     // Recording ------------------------------------------------------------------------------
 
-    func start(fromShortcut: Bool = false, retry: (() async throws -> Void)? = nil) async throws {
+    func start(fromShortcut: Bool = false) async throws {
         guard !busy else { throw Trouble.busy }
         guard chat != nil else { throw Trouble.setup }
         guard AVAudioApplication.shared.recordPermission == .granted else { throw Trouble.microphone }
@@ -69,7 +69,7 @@ import UIKit
         do {
             // iOS lets an app record in the background only while it shows a Live Activity.
             if fromShortcut { try showActivity(new) } else { try? showActivity(new) }
-            try await MicStart.run(otherAudio: { recorder.otherAudio }, retry: retry) { path in
+            try await MicStart.run(otherAudio: { recorder.otherAudio }) { path in
                 try await recorder.begin(path, level: { [weak self] in self?.level = $0 },
                                          lost: { [weak self] in self?.lost(new) })
             }

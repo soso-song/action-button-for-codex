@@ -337,10 +337,10 @@ final class MicrophoneTests: XCTestCase {
     private let file = MicFailure(step: "file", code: -50)
 
     /// Runs the start with a list of failures and returns the ways it tried.
-    @MainActor private func tries(playing: Bool, _ failures: [Error?], retry: (() async throws -> Void)? = nil) async -> ([MicPath], Error?) {
+    @MainActor private func tries(playing: Bool, _ failures: [Error?]) async -> ([MicPath], Error?) {
         var paths = [MicPath]()
         do {
-            try await MicStart.run(otherAudio: { playing }, retry: retry) { path in
+            try await MicStart.run(otherAudio: { playing }) { path in
                 paths.append(path)
                 if paths.count <= failures.count, let failure = failures[paths.count - 1] { throw failure }
             }
@@ -370,17 +370,8 @@ final class MicrophoneTests: XCTestCase {
         XCTAssertNotNil(different.1)
     }
 
-    @MainActor func testTryAgainIsThePersonsDecision() async {
-        let yes = await tries(playing: false, [busy, busy], retry: {})
-        XCTAssertEqual(yes.0, [.recorder, .recorder, .recorder])
-        XCTAssertNil(yes.1)
-        let no = await tries(playing: false, [busy, busy], retry: { throw CocoaError(.userCancelled) })
-        XCTAssertEqual(no.0.count, 2)
-        XCTAssertTrue(no.1 is CancellationError)
-    }
-
     @MainActor func testAFullDiskIsNotRetried() async {
-        let (paths, error) = await tries(playing: true, [file], retry: { XCTFail("asked") })
+        let (paths, error) = await tries(playing: true, [file])
         XCTAssertEqual(paths.count, 1)
         XCTAssertEqual((error as? MicFailure)?.step, "file")
     }

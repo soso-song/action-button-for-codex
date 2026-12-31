@@ -29,20 +29,7 @@ enum MicPath {
 
 /// Tries those ways in order. It opens the microphone and nothing else: it never sends and never records twice.
 @MainActor enum MicStart {
-    /// `retry` asks the person whether to try again, and throws if they would rather not.
-    static func run(otherAudio: () -> Bool, retry: (() async throws -> Void)?,
-                    attempt: (MicPath) async throws -> Void) async throws {
-        while true {
-            do { return try await once(otherAudio: otherAudio, attempt: attempt) }
-            catch let failure as MicFailure {
-                guard failure.step != "file", let retry else { throw failure }
-                try Task.checkCancellation()
-                do { try await retry() } catch { throw CancellationError() }
-            }
-        }
-    }
-
-    private static func once(otherAudio: () -> Bool, attempt: (MicPath) async throws -> Void) async throws {
+    static func run(otherAudio: () -> Bool, attempt: (MicPath) async throws -> Void) async throws {
         try Task.checkCancellation()
         let playing = otherAudio()
         do {
@@ -121,7 +108,8 @@ enum MicPath {
                 }
             }
         } catch {
-            _ = stop()
+            // Keep the session for the next try. iOS lets an app in the background start it only once per press.
+            _ = stop(keepSession: true)
             try? FileManager.default.removeItem(at: url)
             if error is CancellationError || error is MicFailure { throw error }
             throw MicFailure(step: step, code: (error as NSError).code, domain: (error as NSError).domain)
@@ -147,7 +135,7 @@ enum MicPath {
     }
 
     /// Stops and returns the recording, or nil if there is none worth sending. The file is always deleted.
-    func stop() -> Data? {
+    func stop(keepSession: Bool = false) -> Data? {
         meter?.cancel()
         meter = nil
         lost = nil
@@ -159,7 +147,7 @@ enum MicPath {
         recorder?.delegate = nil
         recorder?.stop()
         let intact = mixed?.close() ?? true
-        if active {
+        if active && !keepSession {
             active = false
             if mixed != nil {
                 // Nothing was paused, so there is nobody to tell. Leave the recording category behind.
