@@ -57,7 +57,7 @@ action-button-for-codex/
 ## Good to know
 
 - **Privacy.** Your iPhone talks straight to your Mac: no server in between, no API key. What you ask then goes to OpenAI, like everything in Codex. Turn on Developer Mode, the microphone and the local network. Location and photos stay off unless you want them.
-- **Speed.** It's your own Codex chat. For quicker answers, lower its effort or turn on [Fast mode](https://learn.chatgpt.com/docs/agent-configuration/speed), which uses more of your plan.
+- **Speed.** Give it a chat of its own and turn on [Fast mode](https://learn.chatgpt.com/docs/agent-configuration/speed) there, which uses more of your plan. Your main chat keeps its settings, and this one can pass messages on to it.
 - **Limits.** Your Mac has to be awake, on the same network, with the ChatGPT app open. A locked iPhone shows the answer once you unlock it. Anyone holding it unlocked can ask too, with that chat's permissions.
 
 [More limits, the reasons behind it, and test results](docs/details.md)

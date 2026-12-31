@@ -57,7 +57,7 @@ action-button-for-codex/
 ## 几点说明
 
 - **隐私**：iPhone 直连你的 Mac，中间没有服务器，不用 API 密钥。问题之后会发给 OpenAI，和平时用 Codex 一样。要打开开发者模式，允许麦克风和本地网络。位置和照片默认是关的。
-- **速度**：问的就是你自己的 Codex 聊天。想更快，就调低它的 effort，或打开 [Fast mode](https://learn.chatgpt.com/docs/agent-configuration/speed)（更费额度）。
+- **速度**：给它单独开一个聊天，在那里打开 [Fast mode](https://learn.chatgpt.com/docs/agent-configuration/speed)（更费额度）。你的主力聊天不用改设置，要找它就让这个聊天传话。
 - **限制**：Mac 要醒着，开着 ChatGPT App，和 iPhone 在同一个网络。锁屏时，回答等你解锁再弹。iPhone 解锁着时，谁拿着都能用那个聊天的权限提问。
 
 [更多限制、设计理由和测试结果](docs/details.zh-CN.md)
