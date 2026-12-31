@@ -25,14 +25,14 @@
 - If you are out of Codex messages, the card says so, and when you can ask again.
 - Turn on location, screenshots or photos in the app's settings. Only pictures from the last 2 minutes are sent.
 - With the watch app, tap *Ask* on your Apple Watch, talk, then tap *Stop and Send*. On a Series 9, Ultra 2, SE 3 or later, a double tap of thumb and index finger does the same. The recording goes through your iPhone, which can stay in your pocket. An answer that comes within about half a minute should tap your wrist. For a later one, raise your wrist and open the app.
-- Away from home, [Tailscale](https://tailscale.com) should work too, but we haven't tried it.
+- Away from home, put [Tailscale](https://tailscale.com) on the Mac and the iPhone. The app reaches the Mac through it, and your router stays closed. An iPhone runs one VPN at a time, so it stops while another one is on. We haven't tried it yet.
 - `./setup unpair` cuts the iPhone off. `./setup uninstall` removes everything it put on your Mac.
 - With a free Apple Account, the app works for 7 days at a time. In the last 3 of them your Mac renews it, and tells you if it needs your iPhone.
 - Questions go through `codex app-server`, which [may change without notice](https://learn.chatgpt.com/docs/developer-commands?surface=cli). If an update breaks it, start with `mac/codex.py`.
 
 ## Limits
 
-- Your Mac has to be awake, with the ChatGPT app open, on the same network as your iPhone.
+- Your Mac has to be awake, with the ChatGPT app open, on the same network as your iPhone or connected to it with Tailscale.
 - One question at a time. If Codex needs your approval, it waits for you on the Mac.
 - If the iPhone locks while you talk, nothing is sent. If it locks while Codex works, the answer waits until you unlock.
 - Tap *Done* before you lock the iPhone. Otherwise the button may stay silent until another shortcut has shown a card.

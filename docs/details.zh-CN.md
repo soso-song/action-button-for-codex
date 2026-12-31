@@ -25,14 +25,14 @@
 - Codex 额度用完时，卡片会告诉你，并写明什么时候恢复。
 - 位置、截图和照片在 App 的设置里打开，只带最近 2 分钟的图。
 - 装了 Apple Watch 版，就在表上点「提问」，说完点「停止并发送」。Series 9、Ultra 2、SE 3 及更新的表，拇指食指互点两下也行。录音经 iPhone 转给 Mac，iPhone 可以一直放在口袋里。半分钟内来的回答，应该会轻震手腕；更晚的，抬腕打开 App 就能看到。
-- 出门在外应该可以用 [Tailscale](https://tailscale.com)，我们还没试过。
+- 出门在外，就在 Mac 和 iPhone 上都装 [Tailscale](https://tailscale.com)。App 经它连到 Mac，路由器不用开端口。iPhone 同时只能开一个 VPN，开着别的时用不了。我们还没试过。
 - `./setup unpair` 断开 iPhone，`./setup uninstall` 删掉它装在 Mac 上的所有东西。
 - 用免费 Apple 账户，App 每次能用 7 天。最后 3 天里 Mac 会自动续期，需要你接上 iPhone 时会提醒。
 - 提问走的是 `codex app-server`，它[可能随时变动](https://learn.chatgpt.com/docs/developer-commands?surface=cli)。哪天更新后坏了，先看 `mac/codex.py`。
 
 ## 限制
 
-- Mac 要醒着、开着 ChatGPT App，并且和 iPhone 在同一个网络。
+- Mac 要醒着、开着 ChatGPT App，并且和 iPhone 在同一个网络，或用 Tailscale 连着。
 - 一次只能问一个问题。Codex 需要你批准时，会在 Mac 上等你。
 - 说话时锁了屏，什么都不会发。Codex 工作时锁了屏，回答等你解锁再弹。
 - 锁屏前先点「完成」（README 图里的 Done）。不然按钮可能没反应，要等别的快捷指令弹过一次卡片才恢复。

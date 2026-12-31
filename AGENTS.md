@@ -34,7 +34,11 @@ Tell them at the end:
 
 **No iPhone at hand?** Do steps 1 to 3, then run `./setup simulator`. You are done when the app shows the chat's name under Your Mac. To ask something, the person clicks Ask in the simulated iPhone. It records through the Mac's microphone. The shortcut and the Action button can wait for the real iPhone.
 
-**Away from home (not tested yet):** with Tailscale on both devices, run `./setup mac --also NAME.TAILNET.ts.net`, then `./setup phone`. The app tries the local network first.
+**Away from home (not tested yet).** Use Tailscale, a private network between the two devices. Don't open a port on the router. The app still signs in to the Mac with its own key, and it tries the local network first.
+
+1. The person installs Tailscale on both devices, on the Mac [from its own site](https://tailscale.com/download/mac) and on the iPhone from the App Store. They allow the VPN and sign in to the same account. A free one is enough. Remote-desktop apps with Tailscale built in keep it to themselves, so they can't replace it.
+2. Get the Mac's name with `/Applications/Tailscale.app/Contents/MacOS/Tailscale status --json`. It is `DNSName` under `Self`, without the last dot. Run `./setup mac --also NAME.TAILNET.ts.net`, then `./setup phone`.
+3. In Tailscale on the iPhone, they turn on VPN On Demand, with Cellular on Always and Wi-Fi on Except On, plus the name of the Wi-Fi at home. An iPhone runs one VPN at a time, so this stops while another one is on.
 
 ## When something goes wrong
 
