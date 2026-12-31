@@ -64,7 +64,8 @@ struct HomeView: View {
             .disabled(model.starting || model.waiting || model.question?.fromShortcut == true)
             Text(title).font(.title2.bold())
             Text(model.message ?? model.connection ?? detail).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
-            if model.busy, let question = model.question, !question.fromShortcut {
+            // While the Action button records, its card has the Cancel button.
+            if let question = model.question, !(model.recording && question.fromShortcut) {
                 Button("Cancel", role: .cancel) { model.abandon(question) }.buttonStyle(.glass)
             }
         }

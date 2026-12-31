@@ -245,6 +245,23 @@ final class ShortcutTests: XCTestCase {
         XCTAssertFalse(phone.model.busy)
     }
 
+    @MainActor func testCancelInTheAppEndsTheShortcutWithoutAWord() async {
+        let phone = Phone { call in
+            if call.action == "status" { try await Task.sleep(for: .seconds(5)) }
+            return Phone.pending(call)
+        }
+        let run = ShortcutRun()
+        let question = recording(phone)
+        _ = await run.record(question, model: phone.model) {
+            phone.model.submit(question, .submit("q", audio: Data([1]), place: nil, pictures: []))
+        }
+        Task { @MainActor in phone.model.abandon(question) }
+        let step = await run.step("q", model: phone.model, unlocked: { true })
+        XCTAssertEqual(step, "end")
+        XCTAssertNil(run.take("q", unlocked: true))
+        XCTAssertFalse(phone.model.busy)
+    }
+
     @MainActor func testStoppingTheShortcutTurnsTheMicrophoneOffAtOnce() async throws {
         let phone = Phone { _ in XCTFail("sent"); return Reply(state: "rejected") }
         let question = recording(phone)

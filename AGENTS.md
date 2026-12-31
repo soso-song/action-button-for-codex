@@ -49,13 +49,14 @@ Tell them at the end:
 | The app no longer opens | Its 7 days are over. `./setup phone` |
 | The watch says the iPhone can't be reached | Open Action Button on the iPhone once, and keep the two close together |
 | A question never gets an answer | Open the chat on the Mac. Codex may be waiting there for an approval, or ChatGPT quit in the middle |
-| The button does nothing | It takes one question at a time. Wait for the answer, or close the last one with Done. To give up on a question, tap the shortcut in the Dynamic Island and stop it. Then check that a shortcut is chosen in Settings > Action Button |
+| The button does nothing | It takes one question at a time. Wait for the answer, or close the last one with Done. To give up on a question, open the app and tap Cancel, or tap the shortcut in the Dynamic Island and stop it. Then check that a shortcut is chosen in Settings > Action Button |
+| "could not run because the app quit unexpectedly" | iOS says this when the app is swiped away while it waits. Nothing is lost, the question is in the chat. Tap Cancel in the app instead |
 | A card was gone after the iPhone locked | An open card closes when the iPhone locks. An answer is still in the chat, a recording is lost. In Apple's simulator the button then stayed silent until another shortcut had shown a card. If that happens on a real iPhone, run any other shortcut that shows something, or restart, and tap Done before it locks next time |
 | It stopped working after a ChatGPT update | Everything asked of Codex is in `mac/codex.py`. To compare it with the current protocol, run `/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex app-server generate-json-schema --experimental --out DIR` |
 
 ## What it puts on this Mac
 
-- `~/.action-button-for-codex`: settings, keys, the answers of the last 2 days, and the build. Recordings are not kept there
+- `~/.action-button-for-codex`: settings, keys, the answers of the last 2 days, and the build. Recordings are not kept there.
 - Two launch agents, `io.github.action-button-for-codex` and `io.github.action-button-for-codex.renew`
 - A simulated iPhone named Action Button, if you ran `./setup simulator`
 

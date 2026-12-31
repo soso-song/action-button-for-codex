@@ -177,8 +177,10 @@ class Asking(Case):
 
     def test_the_reason_for_a_failure_is_passed_on(self):
         question, _ = self.submit()
-        self.codex(queue=[], turns=[dict(turn(service.MARK + question, status="failed"), error={"message": "Usage limit"})])
-        self.assertTrue(self.status(question)["answer"].endswith("Usage limit"))
+        limit = {"message": "You\u2019ve hit your usage limit.\nTry again at 8:52 PM."}
+        self.codex(queue=[], turns=[dict(turn(service.MARK + question, status="failed"), error=limit)])
+        self.assertEqual(self.status(question)["answer"],
+                         "Codex couldn't answer.\n\nYou\u2019ve hit your usage limit. Try again at 8:52 PM.")
 
     def test_a_turn_without_words_still_ends(self):
         for state, words in (("completed", "without a written answer"), ("failed", "stopped before it finished")):

@@ -21,7 +21,8 @@
 - Every question uses the chat's own model, effort and speed. Change them in the chat, and the next question follows.
 - When you ask, the ChatGPT app on your Mac switches to that chat.
 - If Codex is busy in that chat, your question waits its turn.
-- Until the answer is there, the button does nothing. To give up on a question, tap the shortcut in the Dynamic Island and stop it.
+- Until the answer is there, the button does nothing. To give up on a question, open the app and tap *Cancel*, or tap the shortcut in the Dynamic Island and stop it. If you swipe the app away instead, iOS says that it quit unexpectedly. The question stays in the chat either way.
+- If you are out of Codex messages, the card says so, and when you can ask again.
 - Turn on location, screenshots or photos in the app's settings. Only pictures from the last 2 minutes are sent.
 - With the watch app, tap *Ask* on your Apple Watch, talk, then tap *Stop and Send*. On a Series 9, Ultra 2, SE 3 or later, a double tap of thumb and index finger does the same. The recording goes through your iPhone, which can stay in your pocket. An answer that comes within about half a minute should tap your wrist. For a later one, raise your wrist and open the app.
 - Away from home, [Tailscale](https://tailscale.com) should work too, but we haven't tried it.
@@ -41,7 +42,7 @@
 
 **Not yet:** asking from a real iPhone, a real Apple Watch, headphones, talking over a loud video, video apps from the App Store, and Tailscale. The app grew out of a private one that its author uses every day on an iPhone 17 Pro.
 
-We tested on December 29 and 30, 2026, with GPT-6.3 Astra and a Mac (macOS 27.3, Xcode 27.0, ChatGPT 26.1218). The iPhone was simulated, except where the table says otherwise. We pressed its Action button and played spoken questions into its microphone. The pictures in the README were recorded the same way, but their answers are examples. When we asked for real, Codex did read the progress of a 3D print and find hot pot places nearby. We have not let it book anything.
+We tested on December 29 to 31, 2026, with GPT-6.3 Astra and a Mac (macOS 27.3, Xcode 27.0, ChatGPT 26.1218). The iPhone was simulated, except where the table says otherwise. We pressed its Action button and played spoken questions into its microphone. The pictures in the README were recorded the same way, but their answers are examples. When we asked for real, Codex did read the progress of a 3D print and find hot pot places nearby. We have not let it book anything.
 
 | Test | iOS | Result |
 |---|---|---|
@@ -55,6 +56,9 @@ We tested on December 29 and 30, 2026, with GPT-6.3 Astra and a Mac (macOS 27.3,
 | Answers with tables, code, lists and file trees, in English and Chinese | 27.0 | All readable. A very long one is cut, with a note that the rest is in the chat |
 | Tap Cancel | 27.0 | Nothing was sent |
 | Mac can't be reached | 27.0 | Nothing was sent, and the app said why |
+| Ask with no Codex messages left, with a stand-in for Codex | 27.0 | 3 seconds after Stop and Send, the card said so, and when to try again. The real Codex gave `./setup try` the same answer |
+| Give up while Codex works: Cancel in the app, or stop the shortcut in the Dynamic Island | 27.0 | The shortcut ended without a word |
+| Swipe the app away while Codex works | 27.0 | The shortcut ended, and iOS said that the app quit unexpectedly |
 | Ask from the watch: a short question, a 34-second recording, a follow-up, and Cancel, with a stand-in for Codex | 27.0, watchOS 27.0 | Every question reached the Mac once, and its answer came back to the watch. Cancel sent nothing |
 | Ask the real Codex from the watch | 27.0, watchOS 27.0 | The answer to a short question was on the watch 19 seconds after Stop and Send |
 | Close the watch app while the question is on its way, and open it again | 27.0, watchOS 27.0 | It went on where it was, and nothing was sent twice |

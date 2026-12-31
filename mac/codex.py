@@ -161,7 +161,9 @@ class Codex:
         if turn["status"] == "completed":
             return "Codex finished without a written answer. Look in the chat on your Mac."
         reason = " ".join(str((turn.get("error") or {}).get("message") or "").split())[:300]
-        return "Codex stopped before it finished. Look in the chat on your Mac." + ("\n\n" + reason if reason else "")
+        if reason:  # no messages left, for example, and when there will be some again
+            return "Codex couldn't answer.\n\n" + reason
+        return "Codex stopped before it finished. Look in the chat on your Mac."
 
 
 def ended(turn):
