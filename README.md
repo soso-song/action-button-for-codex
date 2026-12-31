@@ -38,6 +38,13 @@ Set this up for me, following its AGENTS.md: https://github.com/soso-song/action
 
 It follows [AGENTS.md](AGENTS.md): it builds the app, puts it on your iPhone and connects the two. You only do what it can't, such as signing in to Xcode or tapping *Allow*. To do it yourself, clone the repo and run `./setup check`.
 
+<table>
+<tr><th width="50%">On your iPhone:<br>four steps, once</th><th width="50%">Settings:<br>the extras start switched off</th></tr>
+<tr><td align="center"><img src="docs/steps.webp" width="250" alt="The app's first page, Set up, with four steps: allow the microphone, connect to your Mac, add the shortcut, choose it for the Action button."></td><td align="center"><img src="docs/settings.webp" width="250" alt="The app's settings: the chat that answers, a button to check the connection, and switches for screenshots, photos and location, all off."></td></tr>
+</table>
+
+The app is in English or Chinese, following your iPhone.
+
 ## Why it exists
 
 OpenAI's own *Ask Codex* shortcut opens the ChatGPT app and leaves the answer there. This one stays in the background and uses a chat you already have, so you can follow up.

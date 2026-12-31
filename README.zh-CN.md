@@ -38,6 +38,13 @@
 
 它会照着 [AGENTS.md](AGENTS.md) 编译 App，装到你的 iPhone 上，再和 Mac 连好。只有必须你亲手做的事才会叫你，比如登录 Xcode、点「允许」。想自己装，就克隆仓库，运行 `./setup check`。
 
+<table>
+<tr><th width="50%">iPhone 上：<br>四步，只做一次</th><th width="50%">设置页：<br>可选的默认都关着</th></tr>
+<tr><td align="center"><img src="docs/steps.zh-CN.webp" width="250" alt="App 首页的设置步骤，共四步：允许麦克风、连上 Mac、添加快捷指令、把它选给操作按钮。"></td><td align="center"><img src="docs/settings.zh-CN.webp" width="250" alt="App 的设置页：由哪个聊天回答、检查连接的按钮，以及截图、照片、位置三个开关，都关着。"></td></tr>
+</table>
+
+App 有中文和英文，跟着 iPhone 的语言走。
+
 ## 为什么做这个
 
 OpenAI 官方的快捷指令 Ask Codex 会把你带进 ChatGPT App，回答也留在那边。这个全程在后台，用的是你已有的聊天，所以能接着追问。
